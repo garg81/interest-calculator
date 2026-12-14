@@ -1,0 +1,2812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Interest Calculator Pro</title>
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#000000" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="Interest Calculator Pro" />
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root {
+    --brand-saffron: #FF9933;
+    --brand-saffron-dark: #D97706;
+    --brand-green: #138808;
+    --brand-green-dark: #0F6C06;
+    --brand-blue: #000080;
+    --text-dark: #000080;
+    --text-light: #556B8F;
+    --background-light: #FFFBF5;
+    --surface-white: #FFFFFF;
+    --surface-sub: #F0F8FF;
+    --surface-amber: rgba(255, 153, 51, 0.08);
+    --border-soft: rgba(0, 0, 128, 0.16);
+    --shadow-3d-card: 0 6px 0 rgba(0, 0, 128, 0.10), 0 12px 24px rgba(0, 0, 0, 0.07);
+    --shadow-3d-inset: inset 0 2px 4px rgba(0, 0, 128, 0.06);
+    --font-family: 'Poppins', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body.dark-mode {
+    --text-dark: #f8fafc;
+    --text-light: #cbd5e1;
+    --background-light: #0b1120;
+    --surface-white: #0f172a;
+    --surface-sub: #1e293b;
+    --surface-amber: rgba(255, 153, 51, 0.10);
+    --border-soft: rgba(255, 153, 51, 0.32);
+    --shadow-3d-card: 0 6px 0 rgba(2, 6, 23, 0.85), 0 14px 28px rgba(0, 0, 0, 0.55);
+    --shadow-3d-inset: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+
+* { box-sizing: border-box; }
+html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    max-width: 100%;
+    overflow-x: hidden;
+    background: var(--background-light);
+    color: var(--text-dark);
+    font-family: var(--font-family);
+    transition: background 0.25s ease, color 0.25s ease;
+    -webkit-font-smoothing: antialiased;
+}
+
+.vy-shell {
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 10px 12px;
+    overflow-x: hidden;
+}
+
+.vy-hidden { display: none !important; }
+.vy-tabular { font-variant-numeric: tabular-nums; }
+
+/* Subtle 3D Topbar */
+.vy-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    background: var(--surface-white);
+    border-radius: 16px;
+    border-top: 3px solid var(--brand-saffron);
+    border-bottom: 3px solid var(--brand-green);
+    border-left: 1px solid var(--border-soft);
+    border-right: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-3d-card);
+}
+.vy-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+.vy-logo-3d {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0D213F;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1.5px solid rgba(255, 153, 51, 0.55);
+    box-shadow: 0 4px 0 #071429, 0 8px 16px rgba(0, 0, 128, 0.28);
+    transform: perspective(360px) rotateX(6deg) rotateY(-4deg);
+    transition: transform 0.2s ease;
+}
+.vy-logo-3d img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.vy-logo-3d:hover {
+    transform: perspective(360px) rotateX(0deg) rotateY(0deg) scale(1.04);
+}
+.vy-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.vy-title-row h1 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--text-dark);
+}
+.vy-pill {
+    font-size: 0.69rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255, 153, 51, 0.16);
+    color: #d97706;
+    border: 1px solid rgba(255, 153, 51, 0.45);
+}
+body.dark-mode .vy-pill { color: #fbbf24; }
+.vy-subtitle {
+    margin: 2px 0 0 0;
+    font-size: 0.75rem;
+    color: var(--text-light);
+}
+
+.vy-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+}
+.vy-seg-control {
+    display: inline-flex;
+    background: var(--surface-sub);
+    padding: 3px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border-soft);
+    box-shadow: var(--shadow-3d-inset);
+}
+.vy-seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-dark);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 4px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.18s ease;
+}
+.vy-seg-btn.active {
+    background: linear-gradient(90deg, #FF9933, #138808);
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(19, 136, 8, 0.30);
+}
+
+/* Tactile 3D Buttons in User's Theme Colors */
+.vy-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    font-family: inherit;
+    white-space: nowrap;
+}
+.vy-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.vy-btn:active { transform: translateY(2px); }
+.vy-btn-green { background: #138808; box-shadow: 0 3px 0 #0b5304, 0 5px 10px rgba(19, 136, 8, 0.22); }
+.vy-btn-green:active { box-shadow: 0 1px 0 #0b5304; }
+.vy-btn-navy { background: #000080; box-shadow: 0 3px 0 #00004d, 0 5px 10px rgba(0, 0, 128, 0.22); }
+.vy-btn-navy:active { box-shadow: 0 1px 0 #00004d; }
+.vy-btn-saffron { background: #FF9933; box-shadow: 0 3px 0 #c76d10, 0 5px 10px rgba(255, 153, 51, 0.28); }
+.vy-btn-saffron:active { box-shadow: 0 1px 0 #c76d10; }
+.vy-btn-blue { background: #007BFF; box-shadow: 0 3px 0 #0056b3, 0 5px 10px rgba(0, 123, 255, 0.24); }
+.vy-btn-blue:active { box-shadow: 0 1px 0 #0056b3; }
+.vy-btn-ghost {
+    background: var(--surface-sub);
+    color: var(--text-dark);
+    border: 1.5px solid var(--border-soft);
+    box-shadow: 0 3px 0 rgba(0, 0, 128, 0.12);
+}
+.vy-btn-ghost:active { box-shadow: 0 1px 0 rgba(0, 0, 128, 0.12); }
+
+/* Main Grid */
+.vy-layout {
+    display: grid;
+    grid-template-columns: minmax(330px, 4.8fr) minmax(0, 7.2fr);
+    gap: 16px;
+    align-items: start;
+}
+.vy-layout > *, .vy-card, .vy-kpi-grid > *, .vy-grid-2 > *, .vy-grid-3 > * {
+    min-width: 0;
+}
+
+/* 3D Elevated Cards (Saffron top + Green bottom) */
+.vy-card {
+    background: var(--surface-white);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border-top: 3px solid var(--brand-saffron);
+    border-bottom: 3px solid var(--brand-green);
+    border-left: 1px solid var(--border-soft);
+    border-right: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-3d-card);
+}
+.vy-card-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.vy-sec-title {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+.vy-sec-sub {
+    margin: 2px 0 0 0;
+    font-size: 0.75rem;
+    color: var(--text-light);
+}
+
+.vy-subcard {
+    background: var(--surface-sub);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: var(--shadow-3d-inset);
+}
+.vy-subcard-amber {
+    background: var(--surface-amber);
+    border: 1.5px solid rgba(255, 153, 51, 0.45);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: var(--shadow-3d-inset);
+}
+
+.vy-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.vy-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+/* Inputs */
+.vy-field label {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-light);
+    margin-bottom: 3px;
+}
+.vy-shell input[type="number"],
+.vy-shell input[type="date"],
+.vy-shell input[type="text"],
+.vy-shell select {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: inherit;
+    color: var(--text-dark);
+    background: var(--surface-white);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 10px;
+    outline: none;
+    box-shadow: 0 3px 0 rgba(0, 0, 128, 0.10), 0 4px 8px rgba(0, 0, 0, 0.04);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.vy-shell input:focus,
+.vy-shell select:focus {
+    border-color: var(--brand-saffron);
+    box-shadow: 0 0 0 3px rgba(255, 153, 51, 0.2), 0 3px 0 rgba(255, 153, 51, 0.25);
+}
+
+/* Quick Chips */
+.vy-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+}
+.vy-chip {
+    border: 1px solid var(--border-soft);
+    background: var(--surface-white);
+    color: var(--text-dark);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 2px 0 rgba(0, 0, 128, 0.12);
+    transition: all 0.15s ease;
+}
+.vy-chip:hover {
+    background: var(--brand-saffron);
+    color: #ffffff;
+    border-color: var(--brand-saffron);
+    transform: translateY(-1px);
+}
+.vy-chip-danger {
+    background: rgba(220, 38, 38, 0.10);
+    color: #dc2626;
+    border-color: rgba(220, 38, 38, 0.35);
+}
+.vy-chip-danger:hover {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #dc2626;
+}
+.vy-chip:active { transform: translateY(1px); }
+
+/* 3D KPI Cards */
+.vy-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+    perspective: 900px;
+}
+.vy-kpi-card {
+    background: var(--surface-white);
+    border-top: 3px solid var(--brand-saffron);
+    border-bottom: 3px solid var(--brand-green);
+    border-left: 1px solid var(--border-soft);
+    border-right: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow-3d-card);
+    transition: transform 0.22s ease;
+}
+.vy-kpi-card:hover { transform: translateY(-3px); }
+.vy-kpi-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-light);
+}
+.vy-kpi-val {
+    font-size: 1.28rem;
+    font-weight: 800;
+    margin: 4px 0;
+}
+.vy-kpi-hero {
+    background: linear-gradient(135deg, #FF9933, #138808);
+    color: #ffffff;
+    border: none;
+    border-radius: 14px;
+    padding: 13px 15px;
+    box-shadow: 0 5px 0 #0F6C06, 0 12px 22px rgba(19, 136, 8, 0.28), inset 0 1px 0 rgba(255,255,255,0.35);
+    transition: transform 0.22s ease;
+}
+.vy-kpi-hero:hover { transform: translateY(-3px); }
+.vy-kpi-hero * { color: #ffffff !important; }
+.vy-kpi-detail-list {
+    margin-top: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.72rem;
+    line-height: 1.35;
+    color: var(--text-light);
+}
+.vy-kpi-detail-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+/* 3D Navigation Tabs */
+.vy-tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+    padding: 5px;
+    background: var(--surface-white);
+    border-radius: 14px;
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-3d-card);
+}
+.vy-tab-btn {
+    flex: 1 1 auto;
+    border: none;
+    background: transparent;
+    color: var(--text-dark);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+.vy-tab-btn:hover { background: var(--surface-sub); }
+.vy-tab-btn.active {
+    background: linear-gradient(90deg, #FF9933, #138808);
+    color: #ffffff;
+    box-shadow: 0 3px 0 #0F6C06, 0 4px 10px rgba(19, 136, 8, 0.25);
+}
+
+/* Lists & Rows */
+.vy-list-scroll {
+    max-height: 220px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 2px;
+}
+.vy-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-white);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+    box-shadow: 0 2px 0 rgba(0, 0, 128, 0.08);
+}
+.vy-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+.vy-badge-ok { background: rgba(19, 136, 8, 0.14); color: #138808; }
+.vy-badge-bad { background: rgba(220, 38, 38, 0.14); color: #dc2626; }
+.vy-badge-warn { background: rgba(255, 153, 51, 0.18); color: #b45309; }
+.vy-badge-info { background: rgba(0, 0, 128, 0.10); color: #000080; }
+body.dark-mode .vy-badge-ok { color: #4ade80; }
+body.dark-mode .vy-badge-bad { color: #f87171; }
+body.dark-mode .vy-badge-warn { color: #fbbf24; }
+body.dark-mode .vy-badge-info { background: rgba(255, 255, 255, 0.12); color: #e2e8f0; }
+
+/* Table */
+.vy-table-wrap { overflow-x: auto; }
+.vy-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+    text-align: left;
+}
+.vy-table th {
+    padding: 8px 6px;
+    border-bottom: 2px solid rgba(255, 153, 51, 0.55);
+    color: var(--text-light);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+}
+.vy-table td {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--border-soft);
+    color: var(--text-dark);
+}
+.vy-table tr.vy-period-row { cursor: pointer; }
+.vy-table tr.vy-period-row:hover td { background: rgba(255, 153, 51, 0.08); }
+.vy-detail-box {
+    border-left: 3px solid #138808;
+    padding-left: 10px;
+    font-size: 0.76rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* Scenario & Tool Cards */
+.vy-compare-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+.vy-compare-box {
+    background: var(--surface-white);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 4px 0 rgba(0, 0, 128, 0.08);
+}
+.vy-slider {
+    width: 100%;
+    accent-color: #FF9933;
+    cursor: pointer;
+}
+
+/* Toast & Loader */
+#vyToast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 99999;
+    max-width: 90vw;
+    text-align: center;
+}
+#vyToast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#vyToast.success { background: #138808; }
+#vyToast.error { background: #dc2626; }
+
+#vyLoaderOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    max-width: 100%;
+    box-sizing: border-box;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 99998;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.92rem;
+    padding: 20px;
+    text-align: center;
+}
+#vyLoaderText {
+    max-width: 88vw;
+    word-wrap: break-word;
+    line-height: 1.4;
+}
+#vyLoaderOverlay.active { display: flex; }
+.vy-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(255, 255, 255, 0.25);
+    border-top-color: #FF9933;
+    border-radius: 50%;
+    animation: vySpin 0.8s linear infinite;
+}
+@keyframes vySpin { to { transform: rotate(360deg); } }
+
+@media (max-width: 960px) {
+    .vy-layout { grid-template-columns: 1fr; }
+    .vy-compare-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+    .vy-shell { padding: 6px; }
+    .vy-topbar { padding: 8px 10px; gap: 7px; margin-bottom: 8px; border-radius: 12px; }
+    .vy-brand { align-items: center; gap: 8px; }
+    .vy-logo-3d { width: 36px; height: 36px; border-radius: 9px; box-shadow: 0 2px 0 #071429, 0 4px 10px rgba(0, 0, 128, 0.24); }
+    .vy-title-row { gap: 5px; }
+    .vy-title-row h1 { font-size: 0.88rem; line-height: 1.2; }
+    .vy-pill { font-size: 0.58rem; padding: 1px 6px; }
+    .vy-subtitle { font-size: 0.66rem; line-height: 1.3; margin-top: 2px; }
+    .vy-actions { gap: 5px; }
+    .vy-seg-control { padding: 2px; }
+    .vy-seg-btn { font-size: 0.66rem; padding: 3px 8px; }
+    .vy-btn { padding: 4px 9px; font-size: 0.66rem; gap: 4px; }
+    .vy-btn-green, .vy-btn-navy, .vy-btn-saffron, .vy-btn-blue, .vy-btn-ghost { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22); }
+    .vy-layout { gap: 8px; }
+    .vy-card { padding: 9px 10px; margin-bottom: 8px; border-radius: 12px; }
+    .vy-card-header { margin-bottom: 6px; gap: 6px; }
+    .vy-sec-title { font-size: 0.86rem; }
+    .vy-sec-sub { font-size: 0.66rem; }
+    .vy-subcard, .vy-subcard-amber { padding: 8px 9px; border-radius: 10px; }
+    .vy-field label { font-size: 0.66rem; margin-bottom: 2px; }
+    .vy-chip-row { gap: 4px; margin-top: 4px; }
+    .vy-chip { font-size: 0.61rem; padding: 2px 6px; }
+    .vy-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 8px; }
+    .vy-kpi-card { padding: 8px 9px; border-radius: 11px; }
+    .vy-kpi-label { font-size: 0.58rem; }
+    .vy-kpi-val { font-size: 0.96rem; margin: 2px 0; }
+    .vy-kpi-hero { grid-column: 1 / -1; padding: 9px 11px; border-radius: 11px; }
+    .vy-kpi-hero .vy-kpi-val { font-size: 1.12rem !important; }
+    .vy-kpi-detail-list { font-size: 0.66rem; gap: 1px; }
+    .vy-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .vy-grid-3 { grid-template-columns: 1fr; gap: 6px; }
+    .vy-tabs-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; margin-bottom: 8px; border-radius: 11px; }
+    .vy-tab-btn { font-size: 0.66rem; padding: 5px 6px; border-radius: 8px; }
+    .vy-shell input[type="number"],
+    .vy-shell input[type="date"],
+    .vy-shell input[type="text"],
+    .vy-shell select { padding: 5px 8px; font-size: 0.76rem; border-radius: 8px; }
+    .vy-item-row { padding: 6px 8px; font-size: 0.72rem; border-radius: 8px; }
+    .vy-table thead { display: none; }
+    .vy-table, .vy-table tbody { display: block; width: 100%; }
+    .vy-table tr.vy-period-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 3px 8px;
+        background: var(--surface-sub);
+        border: 1px solid var(--border-soft);
+        border-radius: 10px;
+        padding: 7px 9px;
+        margin-bottom: 6px;
+    }
+    .vy-table tr.vy-period-row td {
+        display: flex;
+        flex-direction: column;
+        padding: 1px 0;
+        border: none;
+        text-align: left !important;
+        font-size: 0.72rem;
+        line-height: 1.25;
+    }
+    .vy-table tr.vy-period-row td:first-child {
+        grid-column: 1 / -1;
+        border-bottom: 1px dashed var(--border-soft);
+        padding-bottom: 4px;
+        margin-bottom: 2px;
+        font-size: 0.74rem;
+    }
+    .vy-table tr.vy-period-row td[data-label]::before {
+        content: attr(data-label);
+        font-size: 0.56rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--text-light);
+        margin-bottom: 0;
+    }
+    .vy-table tr.vy-detail-row, .vy-table tr.vy-detail-row td {
+        display: block;
+        width: 100%;
+    }
+}
+@media (max-width: 350px) {
+    .vy-grid-2 { grid-template-columns: 1fr; }
+}
+
+.vy-hidden { display: none !important; }
+.vy-pwa-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.vy-pwa-modal-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--surface-white);
+    color: var(--text-dark);
+    border: 1.5px solid var(--border-soft);
+    border-top: 4px solid var(--brand-saffron);
+    border-bottom: 4px solid var(--brand-green);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+}
+.vy-pwa-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.vy-pwa-modal-head h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text-dark);
+}
+.vy-pwa-modal-body {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.65;
+    color: var(--text-light);
+}
+</style>
+</head>
+<body>
+<div class="vy-shell" id="vyajNativeRoot">
+    <!-- Top Bar -->
+    <header class="vy-topbar">
+        <div class="vy-brand">
+            <div class="vy-logo-3d"><img src="data:image/webp;base64,UklGRqAJAABXRUJQVlA4IJQJAACQKQCdASpgAGAAPjEWiUOiISETnAUAIAMEtABWzcwHakx2l+4/gDlRjH9an6n7r/gp/uva15hn6ZfrB1+vMX+1n7K+7l6If9D6gH9a/uvW5+gB5YX7d/CD+1P/a/zPs1//L/u11no/9sqF/yf8e/peJn4q6gXhr8meOayp/teOzTrzMvJz9H/93/K/Ab/MP7d1vVZH/dutTKkhVeyYOo4Exubbj7OyvzfNESd/m76cwl778BJttW3Y/Y/4G9ePKv6GYgByutPUPdtyzzBafb0bdVtTfyOtaC8UbL4p6RvMZD2z8cyqV8UFrNHkgQFmydCrLFCbe9Oy8R5f+46hVY7G3im/u5NVwKR2LoRTdP1ose61Tml5HC1MvnaxJsid1OtjArgFzncfaRCpAOzEPGz0yY29fSVjxKGAOkIUAP2yl0g6euUFC5gNFQCAfG738Oj3hbzAAAD+//4jmZRHlP355aeZWp/NRTORdaHlj0Df+BUTuRH//4zX9mn7MUpIhuX/Lvqh3T7MTsRNCH59u6w5hVCvn/kzcmMXMhJ0pNvjbfaoLJNTxZDlX5lrFBpqdkmAfP8wMnX7XlhCtDWF+CANCObUfK6dvX5sz583yviLg8XZ3vIKUPbPZXIozGdVdvXe7lSHP/6m2OH0BskxVZ+5pcOTAGUbatOg3zGpccYfqQ5MZhAEDVbgEIscCm7NsesHLyAoCeD3sC7fEy+MxQKVf3MNwxEZRmtfJIk44/MNEPqLvtZ+uApWTQcV7kkrpJon/NMHKLiTEdvPfk+51WyO/iZhNGHpVZ7kCpiPR0s+HRX/iAgJ3VNvTk3bC+32uuTJ/6P9v+1hrSkuCAL/tNP8If/x36PTABY6Wowk/CXKf3RLY9EGQadl//6pnyi5u0ubAgwbWPfXjER4jpTknVpRKWL+mcq4yxQd1sMPKTj04UKyctMmuooVLTO6pvvawnfpFyx2V/A67H8XaylB/HtHGbqon/nSuSvFMed6X5xUP3eXDXl9D8eKXJdyB/GrOcMIWQfBVYBsdg4+PKeoZ5xrKi29zeFlbfKD+giZNh83h1+dzWuhdKc+J8MddQRzkBfY1YhuHyNsOcA/Q1I+B/ibfvF/cSRFjlEECri4xGZBX6jVv2SDYuHkv8rwY/wLqA9VwQkb35giLBTtn2MIPJXz/OtGssx3/S33tXPSimSLNdZpuyX9cfH4Uqs1o88A0F+o100ZeKoGIG0PBB7wyvNdB0euoIqONx/Z9w52SG85f3xLOt3bNhVN2f++f+3+shfbwTzIuWQnKaI+cOfeDMGTBJXUnNnwRyxzGaYoUg0TPZeLzHlp/S54P1ZOLdGrWa40TVYnl+oowWSQNgDXzt5D6ZnC5q3QID+O9TTjtnAtr8Te8r3kO0j+h+zIq3iSkApmnV0/vNybN3d2UdJ85Vd5NOq1G/3bXaK7y4MfFq+zctd9a88oHKktyiKTOvfzaM/RmP3qW8TXWp5qPuidi0AJv5ApusWHOA9MDl79h/jLXlPzjD/GpOmgad52EDjK+WmMKG9odRFykqGQ1isCsEpOLAgfXDdY/tZN6Gs1HvUKSy3q6XZ1JUyPnkW0kGFxcd9fqVWSHt5Yh+a6hqqA/4NP+DW+5QpuwtSzYusvKf+PWab09pn78IM8JIgcQPU5+6g466inT/DsW3+rdggvyU0W56Q7WyQsVb1i7sE9ufH3+uiY5zqj9/w0V9Hwl/X7FkcMYz4Vma1ZnmuHsZlzy1QT6Mv08QakaGMHrLCpDm+1KGFQQNrQwSNmaTebaR22WtpdFZyV6zIYiqp/uL0n7xBfkhlgv87h0XRF+DdYvKOIwJKnPJLej941b/KnmgxWHHdNBjhWYaiJlGnWcc9ueiU6Az9MHF8xWGRBt0rvuBjKxkTGfWYRxx+nz2rqSQBItG+/M8VaQp5/1MCBOV5Md+WR5wS5cPnMml5lNwD+fjYFyXuA3VIGfjrM9JU22wupMBI4ZCcykSOc6e/QembnyXtHL5UtnPfj/DL9R9Kn++W8NdyPc+wxMKbacXm0AQzNvCgHaItdBBgcNTOgJokiBN08Hkvc8GLDgI+glObcxyNqQm3SEZRZgZFXLNvxBnBvmRqjmyBzXc1qEMMCXj6yn73F7DLz0ZUZ39HPryQ1US0jeccoZZLR7wcbGiOwRwUbQERLm2oQEZ0IljNrOd4h2ZDRCR8y02cxWjrVjTbr+hi9AVpFoyF1tR9MXE1QA//PEqxv+9nmW9+Kj/+lm5+ZXX0EAdhYN3+eYbs6xfDaoUCE1qKYGWXhzPtWOpHPt+m9BwE73HV9YuX/7fnT+cEVoNldru58V5btbxjCnA7i3cRvjR6r4hN2NVoSPWeGA5ICb4nyCVKwNBOnn+3rBDziO6gDaFBJoa0VhHyuHm/qI709ammyE6ECYoF70//+lPQMtdkYbABMsLgzwKvgvGZ65I8tuSa7HfzoQ+kp/svrmIdWK1sPqBoEk/XXk5EwvEnaA1P6wuEKe+VoInuGnqFVwjmoLk7wjlyucq2mXIMAbTyxHNWovRzdnLRgSNyymiu4rlWjXPZ9KSGUq7oIlCgdy7eXjCwwThDY/pjSi+xyjgrU+sww+X56lpDJyT0mMk7/2G4Y+5k4u6z20nWZtcWoxPHchLAMjitN+99Zy2aYWtVyH21x6OHkGEuyI62iFcl+3Y1LmITjjWWIJx3AMrIkjf82v/5kcq6ubxe5P2wq8O35Gs7RX8SRa3/+/R9ig6nZJNo6ck+dw8Bft4hsghiJMlnoR+zTIHM9Wi7wlvm1F4GxGgdyE+9hHCf/PvkHdSAv6+V0frmA9EIHAzVY29bBG2yYes5fCMJxP+5nVJK+CqGBKbFNpSPLK0FUfCd95CrTy5SY+STVSF1DuysRxgzSsweqgPA003X4f/T8kldq31f4CkBBN6S7KudNLPFrJTd0LtBU99V4fyBkQbC1rnJ99hU4LyUJT0WKB6T+IUA5bF4UdM9ysbm6LTlGNv09rs5ijIOP9kJ4P8A1RME/5/MwPacPxWSr3zqaY4BXeyXSouYJAijo9SEkEoORQJr+sZ0DSiXLhmRCYzJ6InImN3/Aj26UbUohBdHV/wyUMGJ9wNgygI24FfAZ5GFqz7x/MPxktHSCpqTp7rrdVE37++nDMjwZ2FhIoHMBFghBVkzuwGRRjH/Hfq9hbijCmzHQJiEGKkO038DgKtemSxE2MB/VEXBxv6KCGLFCfXJQIPd2A9HoeqXfJINeXpTBSjxkNiSgwf/hAAAA" alt="Interest Calculator Pro" /></div>
+            <div>
+                <div class="vy-title-row">
+                    <h1 data-vi18n="title">Interest Calculator Pro</h1>
+                    <span class="vy-pill" data-vi18n="badge">Annual Compounding</span>
+                </div>
+                <p class="vy-subtitle" data-vi18n="subtitle">Deducts monthly/variable interest taken, then compounds only the remaining unpaid interest at year-end.</p>
+            </div>
+        </div>
+        <div class="vy-actions">
+            <div class="vy-seg-control" role="group" aria-label="Language">
+                <button type="button" id="vyBtnLangEn" class="vy-seg-btn active">EN</button>
+                <button type="button" id="vyBtnLangHi" class="vy-seg-btn">हिन्दी</button>
+            </div>
+            <button type="button" id="vyBtnLoadExample" class="vy-btn vy-btn-green" data-vi18n="btnReset">Load Example</button>
+            <button type="button" id="vyBtnCopySummary" class="vy-btn vy-btn-navy" data-vi18n="btnCopy">📋 Copy</button>
+            <button type="button" id="vyBtnExportCsv" class="vy-btn vy-btn-navy" data-vi18n="btnCsv">Export CSV</button>
+            <button type="button" id="vyBtnPrint" class="vy-btn vy-btn-saffron" data-vi18n="btnPrint">🖨️ Print</button>
+            <button type="button" id="vyBtnSavePdf" class="vy-btn vy-btn-blue" data-vi18n="btnPdf">📄 Save As PDF</button>
+            <button type="button" id="vyBtnTheme" class="vy-btn vy-btn-ghost" title="Toggle Dark/Light Mode">🌙 Dark</button>
+            <button type="button" id="vyPwaInstallBtn" class="vy-btn vy-btn-saffron" title="Install App / Add Shortcut">📲 Install App</button>
+        </div>
+    </header>
+
+    <div class="vy-layout">
+        <!-- Left Column -->
+        <div>
+            <!-- 1. Initial Setup -->
+            <section class="vy-card">
+                <div class="vy-card-header">
+                    <h2 class="vy-sec-title" data-vi18n="sec1Title">1. Initial Setup</h2>
+                    <button type="button" id="vyBtnClearAllInputs" class="vy-chip vy-chip-danger" data-vi18n="btnResetBlank">Reset</button>
+                </div>
+
+                <div class="vy-grid-2">
+                    <div class="vy-field">
+                        <label for="vyInitialAmount" data-vi18n="lblInitial">Initial Amount (₹)</label>
+                        <input id="vyInitialAmount" type="number" min="0" step="any" placeholder="e.g. 10000000" />
+                        <div id="vyInitialWords" style="font-size:0.72rem; font-weight:700; color:#138808; margin-top:4px;">₹0</div>
+                        <div class="vy-chip-row">
+                            <button type="button" class="vy-chip" data-add-amt="100000">+1L</button>
+                            <button type="button" class="vy-chip" data-add-amt="500000">+5L</button>
+                            <button type="button" class="vy-chip" data-add-amt="1000000">+10L</button>
+                            <button type="button" class="vy-chip" data-add-amt="10000000">+1Cr</button>
+                        </div>
+                    </div>
+                    <div class="vy-field">
+                        <label for="vyStartDate" data-vi18n="lblStartDate">Start Date</label>
+                        <input id="vyStartDate" type="date" />
+                        <div class="vy-chip-row" style="margin-top:8px;">
+                            <span style="font-size:0.68rem; color:var(--text-light); align-self:center;" data-vi18n="lblQuickDur">Quick End:</span>
+                            <button type="button" class="vy-chip" data-add-yrs="1">+1Y</button>
+                            <button type="button" class="vy-chip" data-add-yrs="3">+3Y</button>
+                            <button type="button" class="vy-chip" data-add-yrs="5">+5Y</button>
+                            <button type="button" class="vy-chip" data-end-today="1" data-vi18n="btnToday">Today</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interest Rate Synced -->
+                <div class="vy-subcard" style="margin-top:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <strong style="font-size:0.76rem; text-transform:uppercase; color:var(--text-dark);" data-vi18n="lblRateHeader">Interest Rate</strong>
+                        <span class="vy-badge vy-badge-info">100 Paisa = 12% p.a.</span>
+                    </div>
+                    <div class="vy-grid-2">
+                        <div class="vy-field">
+                            <label for="vyAnnualRate" data-vi18n="lblAnnualPct">Per Annum (%)</label>
+                            <input id="vyAnnualRate" type="number" min="0" step="any" placeholder="e.g. 9.6" />
+                        </div>
+                        <div class="vy-field">
+                            <label for="vyPaisaRate" data-vi18n="lblPaisaRate">Paisa / ₹100 / Month</label>
+                            <input id="vyPaisaRate" type="number" min="0" step="any" placeholder="e.g. 80" />
+                        </div>
+                    </div>
+                    <div class="vy-chip-row" style="margin-top:8px;">
+                        <button type="button" class="vy-chip" data-paisa="50">50p (6%)</button>
+                        <button type="button" class="vy-chip" data-paisa="75">75p (9%)</button>
+                        <button type="button" class="vy-chip" data-paisa="80">80p (9.6%)</button>
+                        <button type="button" class="vy-chip" data-paisa="100">100p (12%)</button>
+                        <button type="button" class="vy-chip" data-paisa="150">150p (18%)</button>
+                        <button type="button" class="vy-chip" data-paisa="200">200p (24%)</button>
+                    </div>
+                </div>
+
+                <!-- Interest Taken -->
+                <div class="vy-subcard-amber" style="margin-top:12px;">
+                    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+                        <strong style="font-size:0.76rem; text-transform:uppercase; color:#b45309;" data-vi18n="lblTakenHeader">Interest Taken</strong>
+                        <div class="vy-seg-control">
+                            <button type="button" id="vyBtnModeFixed" class="vy-seg-btn active" data-vi18n="modeFixed">Fixed / Month</button>
+                            <button type="button" id="vyBtnModeCustom" class="vy-seg-btn" data-vi18n="modeCustom">Custom (From–To)</button>
+                        </div>
+                    </div>
+
+                    <div id="vyPanelFixed" class="vy-field">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <label for="vyMonthlyTaken" data-vi18n="lblFixedAmt">Amount Taken Every Month (₹)</label>
+                            <span style="font-size:0.7rem; color:var(--text-light);" data-vi18n="lblZeroHint">0 = None taken</span>
+                        </div>
+                        <input id="vyMonthlyTaken" type="number" min="0" step="any" placeholder="e.g. 60000" />
+                        <p id="vyMonthlyPreview" style="margin:6px 0 0 0; font-size:0.74rem; font-weight:600; color:#b45309;">Initial Monthly Interest: ₹0 − Taken: ₹0 = Unpaid: ₹0/mo</p>
+                    </div>
+
+                    <div id="vyPanelCustom" class="vy-hidden">
+                        <p style="margin:0 0 8px 0; font-size:0.73rem; color:var(--text-light);" data-vi18n="customTakenDesc">Enter From Date, To Date &amp; Monthly Amount (e.g. first 3 yrs ₹50,000/mo, then ₹60,000/mo).</p>
+                        <form id="vyIntTakenForm" class="vy-grid-2">
+                            <div class="vy-field">
+                                <label for="vyIntFromDate" data-vi18n="lblFromDate">From Date</label>
+                                <input id="vyIntFromDate" type="date" required />
+                            </div>
+                            <div class="vy-field">
+                                <label for="vyIntToDate" data-vi18n="lblToDate">To Date</label>
+                                <input id="vyIntToDate" type="date" required />
+                            </div>
+                            <div class="vy-field">
+                                <label for="vyIntAmount" data-vi18n="lblMonthlyAmt">Amount / Month (₹)</label>
+                                <input id="vyIntAmount" type="number" min="1" step="any" placeholder="e.g. 50000" required />
+                            </div>
+                            <div style="display:flex; align-items:flex-end;">
+                                <button type="submit" class="vy-btn vy-btn-saffron" style="width:100%; justify-content:center;" data-vi18n="btnAddInt">+ Add Range</button>
+                            </div>
+                            <div class="vy-field" style="grid-column:1/-1;">
+                                <input id="vyIntNote" type="text" maxlength="60" placeholder="Note (e.g. First 3 years ₹50k/mo)" />
+                            </div>
+                        </form>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0 6px 0; font-size:0.74rem; font-weight:700;">
+                            <span id="vyIntTakenCount">0 ranges</span>
+                            <button type="button" id="vyBtnClearInt" data-vi18n="btnClearAll" style="background:none; border:none; color:#dc2626; font-weight:700; cursor:pointer;">Clear All</button>
+                        </div>
+                        <div id="vyIntTakenList" class="vy-list-scroll"></div>
+                    </div>
+                </div>
+
+                <!-- End Date, Cycle & Day Count -->
+                <div class="vy-grid-2" style="margin-top:12px;">
+                    <div class="vy-field">
+                        <label for="vyEndDate" data-vi18n="lblEndDate">Calculation End Date</label>
+                        <input id="vyEndDate" type="date" />
+                    </div>
+                    <div class="vy-field">
+                        <label for="vyCycle" data-vi18n="lblCycle">Compounding Cycle</label>
+                        <select id="vyCycle">
+                            <option value="anniversary" selected>Anniversary Year (Every 12 Mo)</option>
+                            <option value="halfyearly">Half-Yearly (Every 6 Mo)</option>
+                            <option value="quarterly">Quarterly (Every 3 Mo)</option>
+                            <option value="calendar">Calendar Year (31 Dec)</option>
+                            <option value="financial">Financial Year (31 Mar)</option>
+                            <option value="simple">Simple Interest (No Compounding)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="vy-field" style="margin-top:10px;">
+                    <label for="vyDayCount" data-vi18n="lblDayCount">Day Count Basis</label>
+                    <select id="vyDayCount">
+                        <option value="actual365" selected>Exact Days / 365 (Standard Daily)</option>
+                        <option value="desi30_360">Desi 30/360 (1 Month = 30 Days, 1 Year = 360 Days)</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- 2. Mid-Year Principal Additions / Returns -->
+            <section class="vy-card">
+                <div class="vy-card-header">
+                    <div>
+                        <h2 class="vy-sec-title" data-vi18n="sec2Title">2. Mid-Year Principal Additions / Returns</h2>
+                        <p class="vy-sec-sub" data-vi18n="sec2Sub">Add extra money given or principal returned on any date.</p>
+                    </div>
+                    <button type="button" id="vyBtnClearTx" data-vi18n="btnClearAll" style="background:none; border:none; color:#dc2626; font-weight:700; font-size:0.75rem; cursor:pointer;">Clear All</button>
+                </div>
+                <form id="vyTxForm" class="vy-subcard vy-grid-2" style="margin-bottom:10px;">
+                    <div class="vy-field">
+                        <label for="vyTxDate" data-vi18n="lblDate">Date</label>
+                        <input id="vyTxDate" type="date" required />
+                    </div>
+                    <div class="vy-field">
+                        <label for="vyTxAmount" data-vi18n="lblAmt">Amount (₹)</label>
+                        <input id="vyTxAmount" type="number" min="1" step="any" placeholder="e.g. 500000" required />
+                    </div>
+                    <div class="vy-field">
+                        <label for="vyTxType" data-vi18n="lblType">Type</label>
+                        <select id="vyTxType">
+                            <option value="add" data-vi18n="optAdd">+ Given</option>
+                            <option value="withdraw" data-vi18n="optWithdraw">- Taken</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; align-items:flex-end;">
+                        <button type="submit" class="vy-btn vy-btn-green" style="width:100%; justify-content:center;" data-vi18n="btnAddEntry">+ Add Entry</button>
+                    </div>
+                    <div class="vy-field" style="grid-column:1/-1;">
+                        <input id="vyTxNote" type="text" maxlength="60" placeholder="Note (e.g. 2nd installment, Diwali cash)" />
+                    </div>
+                </form>
+                <div id="vyTxList" class="vy-list-scroll"></div>
+            </section>
+        </div>
+
+        <!-- Right Column -->
+        <div>
+            <!-- 3D KPI Grid -->
+            <section class="vy-kpi-grid" id="vyKpiStrip">
+                <div class="vy-kpi-card">
+                    <div class="vy-kpi-label" data-vi18n="kpi1Title">Net Principal Given</div>
+                    <div id="vyKpiPrincipal" class="vy-kpi-val vy-tabular" style="color:#FF9933;">₹0</div>
+                    <div id="vyKpiPrincipalSub" class="vy-kpi-detail-list">Initial + Additions</div>
+                </div>
+                <div class="vy-kpi-card">
+                    <div class="vy-kpi-label" data-vi18n="kpi2Title">Interest Taken</div>
+                    <div id="vyKpiTaken" class="vy-kpi-val vy-tabular" style="color:#d97706;">₹0</div>
+                    <div id="vyKpiTakenSub" class="vy-kpi-detail-list">Total received</div>
+                </div>
+                <div class="vy-kpi-card">
+                    <div class="vy-kpi-label" data-vi18n="kpi3Title">Unpaid Interest (Compounded)</div>
+                    <div id="vyKpiInterest" class="vy-kpi-val vy-tabular" style="color:#138808;">₹0</div>
+                    <div id="vyKpiInterestSub" class="vy-kpi-detail-list">Gross Interest − Taken</div>
+                </div>
+                <div class="vy-kpi-hero">
+                    <div class="vy-kpi-label" style="opacity:0.92;" data-vi18n="kpi4Title">Total Final Balance Due</div>
+                    <div id="vyKpiTotal" class="vy-kpi-val vy-tabular" style="font-size:1.35rem;">₹0</div>
+                    <div id="vyKpiTotalWords" style="font-size:0.72rem; font-weight:700; opacity:0.95; margin-bottom:2px;"></div>
+                    <div id="vyKpiDuration" style="font-size:0.72rem; opacity:0.95;">Duration: 0 days</div>
+                </div>
+            </section>
+
+            <!-- Navigation Tabs -->
+            <nav class="vy-tabs-bar" role="tablist">
+                <button type="button" class="vy-tab-btn active" data-tab="overview" data-vi18n="tabOverview">📊 Chart &amp; Statement</button>
+                <button type="button" class="vy-tab-btn" data-tab="compare" data-vi18n="tabCompare">⚖️ What-If Compare</button>
+                <button type="button" class="vy-tab-btn" data-tab="tools" data-vi18n="tabTools">🧮 Smart Vyaj Tools</button>
+                <button type="button" class="vy-tab-btn" data-tab="saved" data-vi18n="tabSaved">💾 Saved Accounts</button>
+            </nav>
+
+            <!-- TAB 1: Overview -->
+            <div id="vyTabOverview">
+                <section class="vy-card">
+                    <div class="vy-card-header">
+                        <div>
+                            <h2 class="vy-sec-title" data-vi18n="chartTitle">Year-by-Year Growth</h2>
+                            <p class="vy-sec-sub" data-vi18n="chartSub">Principal vs. Remaining Compounded Interest</p>
+                        </div>
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                            <div class="vy-seg-control">
+                                <button type="button" class="vy-seg-btn active" data-chart-type="bar" data-vi18n="chartBar">Bar</button>
+                                <button type="button" class="vy-seg-btn" data-chart-type="line" data-vi18n="chartLine">Line</button>
+                                <button type="button" class="vy-seg-btn" data-chart-type="doughnut" data-vi18n="chartSplit">Split</button>
+                            </div>
+                            <span id="vyRateBadge" class="vy-badge vy-badge-warn">0% p.a.</span>
+                        </div>
+                    </div>
+                    <div style="position:relative; height:245px;">
+                        <canvas id="vyGrowthChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="vy-card">
+                    <div class="vy-card-header">
+                        <div>
+                            <h2 class="vy-sec-title" data-vi18n="ledgerTitle">Year-by-Year Compounding Statement</h2>
+                            <p class="vy-sec-sub" data-vi18n="ledgerSub">Click any year row to inspect exact day-wise &amp; interest-taken entries.</p>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <button type="button" id="vyBtnExpandAll" class="vy-chip" data-vi18n="btnExpandAll">Expand All</button>
+                            <span id="vyPeriodCountBadge" class="vy-badge vy-badge-ok">0 Periods</span>
+                        </div>
+                    </div>
+                    <div class="vy-table-wrap">
+                        <table class="vy-table">
+                            <thead>
+                                <tr>
+                                    <th data-vi18n="thPeriod">Period</th>
+                                    <th data-vi18n="thOpening" style="text-align:right;">Opening</th>
+                                    <th data-vi18n="thMid" style="text-align:right;">Mid-Yr Net</th>
+                                    <th data-vi18n="thGross" style="text-align:right;">Interest</th>
+                                    <th data-vi18n="thTaken" style="text-align:right;">Taken</th>
+                                    <th data-vi18n="thBaki" style="text-align:right;">Unpaid Int.</th>
+                                    <th data-vi18n="thClosing" style="text-align:right;">Closing</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vyLedgerBody" class="vy-tabular"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- TAB 2: What-If Compare -->
+            <div id="vyTabCompare" class="vy-hidden">
+                <section class="vy-card">
+                    <div class="vy-card-header">
+                        <div>
+                            <h2 class="vy-sec-title" data-vi18n="cmpTitle">Side-by-Side Scenario Comparison</h2>
+                            <p class="vy-sec-sub" data-vi18n="cmpSub">See how compounding and monthly payouts impact your final balance.</p>
+                        </div>
+                    </div>
+                    <div class="vy-compare-grid" id="vyCompareGrid"></div>
+
+                    <div class="vy-subcard" style="margin-top:14px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <strong style="font-size:0.8rem; color:var(--text-dark);" data-vi18n="whatIfTitle">Interactive Rate Simulator (What-If)</strong>
+                            <span id="vyWhatIfRateBadge" class="vy-badge vy-badge-info">12% p.a. (100p)</span>
+                        </div>
+                        <input id="vyWhatIfSlider" class="vy-slider" type="range" min="1" max="36" step="0.5" value="12" />
+                        <div id="vyWhatIfResult" style="margin-top:8px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; font-size:0.8rem;"></div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- TAB 3: Smart Vyaj Tools -->
+            <div id="vyTabTools" class="vy-hidden">
+                <section class="vy-card">
+                    <div class="vy-card-header">
+                        <h2 class="vy-sec-title" data-vi18n="toolsTitle">Smart Vyaj Planners &amp; Formulas</h2>
+                    </div>
+                    <div class="vy-grid-2">
+                        <div class="vy-subcard">
+                            <h3 style="margin:0 0 6px 0; font-size:0.84rem; color:var(--text-dark);" data-vi18n="toolSafeTitle">1. Safe Monthly Withdrawal</h3>
+                            <p style="margin:0 0 8px 0; font-size:0.73rem; color:var(--text-light);" data-vi18n="toolSafeDesc">Max monthly interest you can take without reducing your principal:</p>
+                            <div id="vySafeWithdrawalVal" class="vy-tabular" style="font-size:1.25rem; font-weight:800; color:#138808;">₹0 / mo</div>
+                            <div id="vySafeWithdrawalSub" style="font-size:0.72rem; color:var(--text-light); margin-top:4px;"></div>
+                        </div>
+                        <div class="vy-subcard">
+                            <h3 style="margin:0 0 6px 0; font-size:0.84rem; color:var(--text-dark);" data-vi18n="toolDoubleTitle">2. Money Doubling Time</h3>
+                            <p style="margin:0 0 8px 0; font-size:0.73rem; color:var(--text-light);" data-vi18n="toolDoubleDesc">Time required for principal to 2× (assuming 0 payout):</p>
+                            <div id="vyDoubleTimeVal" class="vy-tabular" style="font-size:1.25rem; font-weight:800; color:#FF9933;">0 yrs</div>
+                            <div id="vyDoubleTimeSub" style="font-size:0.72rem; color:var(--text-light); margin-top:4px;"></div>
+                        </div>
+                    </div>
+
+                    <div class="vy-subcard-amber" style="margin-top:12px;">
+                        <h3 style="margin:0 0 8px 0; font-size:0.86rem; color:#b45309;" data-vi18n="toolTargetTitle">3. Target Amount &amp; Reverse Rate Calculator</h3>
+                        <div class="vy-grid-3">
+                            <div class="vy-field">
+                                <label for="vyTargetAmt" data-vi18n="lblTargetAmt">Target Final Amount (₹)</label>
+                                <input id="vyTargetAmt" type="number" min="0" step="any" placeholder="e.g. 20000000" />
+                            </div>
+                            <div class="vy-field">
+                                <label for="vyTargetYears" data-vi18n="lblTargetYrs">In Years</label>
+                                <input id="vyTargetYears" type="number" min="0.1" step="0.5" value="5" />
+                            </div>
+                            <div class="vy-field">
+                                <label data-vi18n="lblReqRate">Required Annual Rate</label>
+                                <div id="vyTargetResult" style="padding:8px 10px; background:var(--surface-white); border-radius:10px; font-weight:800; font-size:0.84rem; color:#138808; border:1.5px solid var(--border-soft);">—</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- TAB 4: Saved Accounts -->
+            <div id="vyTabSaved" class="vy-hidden">
+                <section class="vy-card">
+                    <div class="vy-card-header">
+                        <div>
+                            <h2 class="vy-sec-title" data-vi18n="savedTitle">Saved Vyaj Accounts &amp; Backups</h2>
+                            <p class="vy-sec-sub" data-vi18n="savedSub">Save multiple borrower/lender accounts locally or export JSON backups.</p>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" id="vyBtnExportJson" class="vy-btn vy-btn-ghost">⬆️ Backup JSON</button>
+                            <label class="vy-btn vy-btn-navy" style="cursor:pointer;">
+                                ⬇️ Restore JSON
+                                <input id="vyInputImportJson" type="file" accept=".json,application/json" style="display:none;" />
+                            </label>
+                        </div>
+                    </div>
+
+                    <form id="vySaveAccountForm" class="vy-subcard vy-grid-2" style="margin-bottom:12px;">
+                        <div class="vy-field">
+                            <label for="vyAccountName" data-vi18n="lblAccName">Account / Party Name</label>
+                            <input id="vyAccountName" type="text" maxlength="50" placeholder="e.g. Sharma Ji Plot Ledger" required />
+                        </div>
+                        <div style="display:flex; align-items:flex-end;">
+                            <button type="submit" class="vy-btn vy-btn-green" style="width:100%; justify-content:center;" data-vi18n="btnSaveAcc">💾 Save Current Account</button>
+                        </div>
+                    </form>
+
+                    <div id="vySavedList" class="vy-list-scroll" style="max-height:300px;"></div>
+                </section>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="vyLoaderOverlay" role="status" aria-live="polite">
+    <div class="vy-spinner"></div>
+    <div id="vyLoaderText">Processing...</div>
+</div>
+<div id="vyToast" role="alert" aria-live="assertive"></div>
+
+<script>
+const utils = {
+    escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    },
+    showLoader(msg) {
+        const overlay = document.getElementById('vyLoaderOverlay');
+        const txt = document.getElementById('vyLoaderText');
+        if (txt) txt.textContent = msg || 'Processing...';
+        if (overlay) overlay.classList.add('active');
+    },
+    hideLoader() {
+        const overlay = document.getElementById('vyLoaderOverlay');
+        if (overlay) overlay.classList.remove('active');
+    },
+    createBlobDownloadLink(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename || 'download';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
+    }
+};
+
+let _vyToastTimer = null;
+function showToast(msg) { _triggerToast(msg, 'error'); }
+function showSuccessToast(msg) { _triggerToast(msg, 'success'); }
+function _triggerToast(msg, type) {
+    const el = document.getElementById('vyToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'show ' + type;
+    clearTimeout(_vyToastTimer);
+    _vyToastTimer = setTimeout(() => { el.className = ''; }, 3200);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const root = document.getElementById('vyajNativeRoot');
+    if (!root) return;
+
+    const I18N = {
+      en: {
+        badge: 'Annual Compounding + Monthly Payout',
+        title: 'Interest Calculator Pro',
+        subtitle: 'Deducts monthly/variable interest taken, then compounds only the remaining unpaid interest at year-end.',
+        btnReset: 'Load Example',
+        btnCopy: '📋 Copy',
+        btnCsv: 'Export CSV',
+        btnPdf: '📄 Save As PDF',
+        btnPrint: '🖨️ Print',
+        btnResetBlank: 'Reset',
+        sec1Title: '1. Initial Setup',
+        lblInitial: 'Initial Amount (₹)',
+        lblStartDate: 'Start Date',
+        lblQuickDur: 'Quick End:',
+        btnToday: 'Today',
+        lblRateHeader: 'Interest Rate',
+        lblAnnualPct: 'Per Annum (%)',
+        lblPaisaRate: 'Paisa / ₹100 / Month',
+        lblTakenHeader: 'Interest Taken',
+        modeFixed: 'Fixed / Month',
+        modeCustom: 'Custom (From–To)',
+        lblFixedAmt: 'Amount Taken Every Month (₹)',
+        lblZeroHint: '0 = None taken',
+        customTakenDesc: 'Enter From Date, To Date & Monthly Amount (e.g. first 3 yrs ₹50,000/mo, then ₹60,000/mo).',
+        lblFromDate: 'From Date',
+        lblToDate: 'To Date',
+        lblMonthlyAmt: 'Amount / Month (₹)',
+        btnAddInt: '+ Add Range',
+        btnClearAll: 'Clear All',
+        lblEndDate: 'Calculation End Date',
+        lblCycle: 'Compounding Cycle',
+        lblDayCount: 'Day Count Basis',
+        sec2Title: '2. Mid-Year Principal Additions / Returns',
+        sec2Sub: 'Add extra money given or principal returned on any date.',
+        lblDate: 'Date', lblAmt: 'Amount (₹)', lblType: 'Type',
+        btnAddEntry: '+ Add Entry',
+        kpi1Title: 'Net Principal Given',
+        kpi2Title: 'Interest Taken',
+        kpi3Title: 'Unpaid Interest (Compounded)',
+        kpi4Title: 'Total Final Balance Due',
+        tabOverview: '📊 Chart & Statement',
+        tabCompare: '⚖️ What-If Compare',
+        tabTools: '🧮 Smart Vyaj Tools',
+        tabSaved: '💾 Saved Accounts',
+        chartTitle: 'Year-by-Year Growth',
+        chartSub: 'Principal vs. Remaining Compounded Interest',
+        chartBar: 'Bar', chartLine: 'Line', chartSplit: 'Split',
+        ledgerTitle: 'Year-by-Year Compounding Statement',
+        ledgerSub: 'Click any year row to inspect exact day-wise & interest-taken entries.',
+        btnExpandAll: 'Expand All',
+        btnCollapseAll: 'Collapse All',
+        thPeriod: 'Period', thOpening: 'Opening', thMid: 'Mid-Yr Net', thGross: 'Interest', thTaken: 'Taken', thBaki: 'Unpaid Int.', thClosing: 'Closing',
+        cmpTitle: 'Side-by-Side Scenario Comparison',
+        cmpSub: 'See how compounding and monthly payouts impact your final balance.',
+        whatIfTitle: 'Interactive Rate Simulator (What-If)',
+        toolsTitle: 'Smart Vyaj Planners & Formulas',
+        toolSafeTitle: '1. Safe Monthly Withdrawal',
+        toolSafeDesc: 'Max monthly interest you can take without reducing your principal:',
+        toolDoubleTitle: '2. Money Doubling Time',
+        toolDoubleDesc: 'Time required for principal to 2× (assuming 0 payout):',
+        toolTargetTitle: '3. Target Amount & Reverse Rate Calculator',
+        lblTargetAmt: 'Target Final Amount (₹)',
+        lblTargetYrs: 'In Years',
+        lblReqRate: 'Required Annual Rate',
+        savedTitle: 'Saved Vyaj Accounts & Backups',
+        savedSub: 'Save multiple borrower/lender accounts locally or export JSON backups.',
+        lblAccName: 'Account / Party Name',
+        btnSaveAcc: '💾 Save Current Account',
+        emptyTx: 'No mid-year additions yet. Use the form above to add entries.',
+        emptyInt: 'No custom date-range entries yet. Add From–To range above.',
+        emptyLedger: 'Enter Initial Amount, Start Date, End Date & Interest Rate to see calculation.',
+        chartPrincipal: 'Net Principal (₹)',
+        chartBaki: 'Unpaid Compounded Interest (₹)',
+        optAdd: '+ Given',
+        optWithdraw: '- Taken'
+      },
+      hi: {
+        badge: 'सालाना चक्रवृद्धि ब्याज + मासिक निकासी',
+        title: 'Interest Calculator Pro',
+        subtitle: 'हर महीने लिए गए ब्याज को घटाकर, केवल बचे हुए ब्याज पर साल के अंत में चक्रवृद्धि ब्याज लगता है।',
+        btnReset: 'उदाहरण भरें',
+        btnCopy: '📋 कॉपी',
+        btnCsv: 'CSV डाउनलोड',
+        btnPdf: '📄 PDF सेव करें',
+        btnPrint: '🖨️ प्रिंट करें',
+        btnResetBlank: 'रीसेट',
+        sec1Title: '1. शुरुआती विवरण (Initial Setup)',
+        lblInitial: 'शुरुआती मूलधन (₹)',
+        lblStartDate: 'शुरू करने की तारीख',
+        lblQuickDur: 'जल्दी चुनें:',
+        btnToday: 'आज',
+        lblRateHeader: 'ब्याज दर (Interest Rate)',
+        lblAnnualPct: 'सालाना दर (%)',
+        lblPaisaRate: 'पैसे / ₹100 / महीना',
+        lblTakenHeader: 'ब्याज में से लिया गया पैसा',
+        modeFixed: 'फिक्स / महीना',
+        modeCustom: 'कस्टम (तारीख से तारीख)',
+        lblFixedAmt: 'हर महीने लिया गया ब्याज (₹)',
+        lblZeroHint: '0 = कुछ नहीं लिया',
+        customTakenDesc: 'कब से कब तक कितना मासिक ब्याज लिया वह जोड़ें (जैसे पहले 3 साल ₹50,000/माह, फिर ₹60,000/माह)।',
+        lblFromDate: 'शुरू तारीख (From)',
+        lblToDate: 'अंतिम तारीख (To)',
+        lblMonthlyAmt: 'राशि / महीना (₹)',
+        btnAddInt: '+ जोड़ें',
+        btnClearAll: 'सभी हटाएं',
+        lblEndDate: 'हिसाब की अंतिम तारीख',
+        lblCycle: 'चक्रवृद्धि चक्र (Compounding)',
+        lblDayCount: 'दिन गिनने का तरीका',
+        sec2Title: '2. बीच-बीच में दिए / लिए गए मूलधन',
+        sec2Sub: 'किसी भी तारीख पर अतिरिक्त दिए गए या वापस लिए गए पैसे जोड़ें।',
+        lblDate: 'तारीख', lblAmt: 'राशि (₹)', lblType: 'प्रकार',
+        btnAddEntry: '+ एंट्री जोड़ें',
+        kpi1Title: 'कुल शुद्ध मूलधन',
+        kpi2Title: 'लिया गया कुल ब्याज',
+        kpi3Title: 'बाकी बचा ब्याज (चक्रवृद्धि)',
+        kpi4Title: 'कुल अंतिम बकाया राशि',
+        tabOverview: '📊 चार्ट और विवरण',
+        tabCompare: '⚖️ तुलना (What-If)',
+        tabTools: '🧮 स्मार्ट ब्याज टूल्स',
+        tabSaved: '💾 सेव किए खाते',
+        chartTitle: 'साल-दर-साल बढ़त (Growth)',
+        chartSub: 'मूलधन बनाम बाकी बचा चक्रवृद्धि ब्याज',
+        chartBar: 'बार', chartLine: 'लाइन', chartSplit: 'हिस्सा',
+        ledgerTitle: 'सालाना चक्रवृद्धि विवरण (Statement)',
+        ledgerSub: 'दिन-वार ब्याज और लिए गए ब्याज की डिटेल देखने के लिए किसी भी साल पर क्लिक करें।',
+        btnExpandAll: 'सभी खोलें',
+        btnCollapseAll: 'सभी बंद करें',
+        thPeriod: 'अवधि', thOpening: 'शुरुआती', thMid: 'बीच में लेन-देन', thGross: 'कुल ब्याज', thTaken: 'लिया गया', thBaki: 'बाकी ब्याज', thClosing: 'कुल शेष',
+        cmpTitle: 'विकल्पों की सीधी तुलना (Comparison)',
+        cmpSub: 'देखें कि चक्रवृद्धि और मासिक निकासी का अंतिम राशि पर क्या असर पड़ता है।',
+        whatIfTitle: 'इंटरैक्टिव ब्याज दर सिम्युलेटर',
+        toolsTitle: 'स्मार्ट ब्याज प्लानर और सूत्र',
+        toolSafeTitle: '1. सुरक्षित मासिक निकासी',
+        toolSafeDesc: 'मूलधन कम किए बिना आप हर महीने अधिकतम कितना ब्याज ले सकते हैं:',
+        toolDoubleTitle: '2. पैसा दोगुना होने का समय',
+        toolDoubleDesc: 'मूलधन को 2× होने में लगने वाला समय (बिना निकासी के):',
+        toolTargetTitle: '3. लक्ष्य राशि और आवश्यक ब्याज दर',
+        lblTargetAmt: 'लक्ष्य अंतिम राशि (₹)',
+        lblTargetYrs: 'वर्षों में समय',
+        lblReqRate: 'आवश्यक सालाना दर',
+        savedTitle: 'सेव किए गए ब्याज खाते और बैकअप',
+        savedSub: 'अलग-अलग पार्टियों के खाते सेव करें या JSON बैकअप डाउनलोड करें।',
+        lblAccName: 'खाते / पार्टी का नाम',
+        btnSaveAcc: '💾 वर्तमान खाता सेव करें',
+        emptyTx: 'अभी बीच के लेन-देन की कोई एंट्री नहीं है। ऊपर फॉर्म से जोड़ें।',
+        emptyInt: 'अभी कोई कस्टम तारीख रेंज नहीं जुड़ी है। ऊपर से जोड़ें।',
+        emptyLedger: 'हिसाब देखने के लिए शुरुआती राशि, शुरू तारीख, अंतिम तारीख और ब्याज दर भरें।',
+        chartPrincipal: 'शुद्ध मूलधन (₹)',
+        chartBaki: 'बाकी चक्रवृद्धि ब्याज (₹)',
+        optAdd: '+ दिया',
+        optWithdraw: '- लिया'
+      }
+    };
+
+    const EXAMPLE_TRANSACTIONS = [
+      { id: 'tx_1', date: '2021-07-15', amount: 500000, type: 'add', note: 'Beech mein diye (July 2021)' },
+      { id: 'tx_2', date: '2023-03-10', amount: 1000000, type: 'add', note: 'Extra given (March 2023)' }
+    ];
+    const EXAMPLE_INT_TAKEN = [
+      { id: 'it_1', fromDate: '2021-01-01', toDate: '2024-01-01', monthlyAmount: 50000, note: 'First 3 years ₹50,000/mo' },
+      { id: 'it_2', fromDate: '2024-01-01', toDate: '2026-11-24', monthlyAmount: 60000, note: 'Next years ₹60,000/mo' }
+    ];
+
+    let currentLang = 'en';
+    let takenMode = 'fixed';
+    let chartType = 'bar';
+    let transactions = [];
+    let intTakenEntries = [];
+    let savedAccounts = [];
+    let expandedPeriods = new Set();
+    let chartInstance = null;
+    let lastReport = null;
+
+    const STORAGE_ACCOUNTS_KEY = 'vyaj_pro_saved_accounts_v1';
+
+    const el = {
+      btnLangEn: root.querySelector('#vyBtnLangEn'),
+      btnLangHi: root.querySelector('#vyBtnLangHi'),
+      btnModeFixed: root.querySelector('#vyBtnModeFixed'),
+      btnModeCustom: root.querySelector('#vyBtnModeCustom'),
+      panelFixed: root.querySelector('#vyPanelFixed'),
+      panelCustom: root.querySelector('#vyPanelCustom'),
+      initialAmount: root.querySelector('#vyInitialAmount'),
+      initialWords: root.querySelector('#vyInitialWords'),
+      startDate: root.querySelector('#vyStartDate'),
+      endDate: root.querySelector('#vyEndDate'),
+      annualRate: root.querySelector('#vyAnnualRate'),
+      paisaRate: root.querySelector('#vyPaisaRate'),
+      monthlyTaken: root.querySelector('#vyMonthlyTaken'),
+      monthlyPreview: root.querySelector('#vyMonthlyPreview'),
+      intTakenForm: root.querySelector('#vyIntTakenForm'),
+      intFromDate: root.querySelector('#vyIntFromDate'),
+      intToDate: root.querySelector('#vyIntToDate'),
+      intAmount: root.querySelector('#vyIntAmount'),
+      intNote: root.querySelector('#vyIntNote'),
+      intTakenList: root.querySelector('#vyIntTakenList'),
+      intTakenCount: root.querySelector('#vyIntTakenCount'),
+      btnClearInt: root.querySelector('#vyBtnClearInt'),
+      cycle: root.querySelector('#vyCycle'),
+      dayCount: root.querySelector('#vyDayCount'),
+      txForm: root.querySelector('#vyTxForm'),
+      txDate: root.querySelector('#vyTxDate'),
+      txAmount: root.querySelector('#vyTxAmount'),
+      txType: root.querySelector('#vyTxType'),
+      txNote: root.querySelector('#vyTxNote'),
+      txList: root.querySelector('#vyTxList'),
+      btnClearTx: root.querySelector('#vyBtnClearTx'),
+      btnLoadExample: root.querySelector('#vyBtnLoadExample'),
+      btnClearAllInputs: root.querySelector('#vyBtnClearAllInputs'),
+      btnCopySummary: root.querySelector('#vyBtnCopySummary'),
+      btnExportCsv: root.querySelector('#vyBtnExportCsv'),
+      btnSavePdf: root.querySelector('#vyBtnSavePdf'),
+      btnPrint: root.querySelector('#vyBtnPrint'),
+      btnTheme: root.querySelector('#vyBtnTheme'),
+      btnExpandAll: root.querySelector('#vyBtnExpandAll'),
+      kpiPrincipal: root.querySelector('#vyKpiPrincipal'),
+      kpiPrincipalSub: root.querySelector('#vyKpiPrincipalSub'),
+      kpiTaken: root.querySelector('#vyKpiTaken'),
+      kpiTakenSub: root.querySelector('#vyKpiTakenSub'),
+      kpiInterest: root.querySelector('#vyKpiInterest'),
+      kpiInterestSub: root.querySelector('#vyKpiInterestSub'),
+      kpiTotal: root.querySelector('#vyKpiTotal'),
+      kpiTotalWords: root.querySelector('#vyKpiTotalWords'),
+      kpiDuration: root.querySelector('#vyKpiDuration'),
+      rateBadge: root.querySelector('#vyRateBadge'),
+      periodCountBadge: root.querySelector('#vyPeriodCountBadge'),
+      ledgerBody: root.querySelector('#vyLedgerBody'),
+      chartCanvas: root.querySelector('#vyGrowthChart'),
+      tabOverview: root.querySelector('#vyTabOverview'),
+      tabCompare: root.querySelector('#vyTabCompare'),
+      tabTools: root.querySelector('#vyTabTools'),
+      tabSaved: root.querySelector('#vyTabSaved'),
+      compareGrid: root.querySelector('#vyCompareGrid'),
+      whatIfSlider: root.querySelector('#vyWhatIfSlider'),
+      whatIfRateBadge: root.querySelector('#vyWhatIfRateBadge'),
+      whatIfResult: root.querySelector('#vyWhatIfResult'),
+      safeWithdrawalVal: root.querySelector('#vySafeWithdrawalVal'),
+      safeWithdrawalSub: root.querySelector('#vySafeWithdrawalSub'),
+      doubleTimeVal: root.querySelector('#vyDoubleTimeVal'),
+      doubleTimeSub: root.querySelector('#vyDoubleTimeSub'),
+      targetAmt: root.querySelector('#vyTargetAmt'),
+      targetYears: root.querySelector('#vyTargetYears'),
+      targetResult: root.querySelector('#vyTargetResult'),
+      saveAccountForm: root.querySelector('#vySaveAccountForm'),
+      accountName: root.querySelector('#vyAccountName'),
+      savedList: root.querySelector('#vySavedList'),
+      btnExportJson: root.querySelector('#vyBtnExportJson'),
+      inputImportJson: root.querySelector('#vyInputImportJson')
+    };
+
+    const vyNotify = (msg, isErr) => { if (isErr) showToast(msg); else showSuccessToast(msg); };
+
+    function parseISO(str) {
+      if (!str) return null;
+      const parts = str.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return null;
+      return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    }
+    function toISO(date) {
+      const y = date.getUTCFullYear();
+      const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(date.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+    function formatDisplayDate(isoStr) {
+      const d = parseISO(isoStr);
+      if (!d) return isoStr;
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${String(d.getUTCDate()).padStart(2, '0')} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+    }
+    function addMonthsUTC(date, monthsToAdd) {
+      const y = date.getUTCFullYear();
+      const m = date.getUTCMonth() + monthsToAdd;
+      const d = date.getUTCDate();
+      const candidate = new Date(Date.UTC(y, m, d));
+      const targetMonth = ((m % 12) + 12) % 12;
+      if (candidate.getUTCMonth() !== targetMonth) return new Date(Date.UTC(candidate.getUTCFullYear(), candidate.getUTCMonth(), 0));
+      return candidate;
+    }
+    function formatINR(num) {
+      if (!isFinite(num)) return '₹0';
+      const sign = num < 0 ? '-' : '';
+      return sign + '₹' + Math.round(Math.abs(num)).toLocaleString('en-IN');
+    }
+    function formatINRPrecise(num) {
+      if (!isFinite(num)) return '₹0.00';
+      const sign = num < 0 ? '-' : '';
+      return sign + '₹' + Math.abs(num).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function formatIndianWords(num) {
+      if (!isFinite(num) || num <= 0) return '₹0';
+      const f = formatINR(num);
+      if (num >= 10000000) return `${f} (${(num / 10000000).toFixed(2)} Crore)`;
+      if (num >= 100000) return `${f} (${(num / 100000).toFixed(2)} Lakh)`;
+      return f;
+    }
+    function daysBetweenActual(d1, d2) {
+      return Math.max(0, Math.round((d2.getTime() - d1.getTime()) / 86400000));
+    }
+    function yearFraction(d1, d2, mode) {
+      if (d2 <= d1) return { fraction: 0, days: 0 };
+      if (mode === 'desi30_360') {
+        let y1 = d1.getUTCFullYear(), m1 = d1.getUTCMonth() + 1, day1 = Math.min(d1.getUTCDate(), 30);
+        let y2 = d2.getUTCFullYear(), m2 = d2.getUTCMonth() + 1, day2 = Math.min(d2.getUTCDate(), 30);
+        const days360 = (y2 - y1) * 360 + (m2 - m1) * 30 + (day2 - day1);
+        return { fraction: Math.max(0, days360) / 360, days: Math.max(0, days360) };
+      }
+      const days = daysBetweenActual(d1, d2);
+      return { fraction: days / 365, days };
+    }
+    function buildPeriods(start, end, cycle) {
+      if (cycle === 'simple') return [{ start, end, isCompoundedAtEnd: false }];
+      const boundaries = [start];
+      if (cycle === 'anniversary' || cycle === 'halfyearly' || cycle === 'quarterly') {
+        const stepMonths = cycle === 'anniversary' ? 12 : (cycle === 'halfyearly' ? 6 : 3);
+        let k = 1;
+        while (true) {
+          const next = addMonthsUTC(start, k * stepMonths);
+          if (next < end) { boundaries.push(next); k++; } else break;
+        }
+      } else if (cycle === 'calendar') {
+        let y = start.getUTCFullYear();
+        while (true) {
+          const next = new Date(Date.UTC(y + 1, 0, 1));
+          if (next < end) { if (next > start) boundaries.push(next); y++; } else break;
+        }
+      } else if (cycle === 'financial') {
+        let y = start.getUTCFullYear();
+        if (start >= new Date(Date.UTC(y, 3, 1))) y++;
+        while (true) {
+          const next = new Date(Date.UTC(y, 3, 1));
+          if (next < end) { if (next > start) boundaries.push(next); y++; } else break;
+        }
+      }
+      boundaries.push(end);
+      const periods = [];
+      for (let i = 0; i < boundaries.length - 1; i++) {
+        periods.push({ start: boundaries[i], end: boundaries[i + 1], isCompoundedAtEnd: i < boundaries.length - 2 });
+      }
+      return periods;
+    }
+
+    function runEngine(params) {
+      const { initialPrincipal, start, end, annualRatePct, monthlyWithdrawal, mode, cycle, dayMode, txList, rangesList } = params;
+      const rate = Math.max(0, annualRatePct) / 100;
+      const startISO = toISO(start);
+      const endISO = toISO(end);
+
+      const sortedTx = txList
+        .map(t => ({ ...t, d: parseISO(t.date) }))
+        .filter(t => t.d && t.d >= start && t.d <= end && t.amount > 0)
+        .sort((a, b) => a.d - b.d);
+
+      const parsedRanges = rangesList
+        .map(r => ({ ...r, fromD: parseISO(r.fromDate), toD: parseISO(r.toDate) }))
+        .filter(r => r.fromD && r.toD && r.toD >= r.fromD && r.monthlyAmount > 0);
+
+      const periods = buildPeriods(start, end, cycle);
+      let runningBalance = initialPrincipal;
+      let cumulativeNetPrincipal = initialPrincipal;
+      let totalGrossInterest = 0;
+      let totalMonthlyTaken = 0;
+      let totalBakiInterest = 0;
+      const periodResults = [];
+
+      const unitWord = cycle === 'halfyearly'
+        ? (currentLang === 'hi' ? 'छमाही' : 'Half-Yr')
+        : (cycle === 'quarterly' ? (currentLang === 'hi' ? 'तिमाही' : 'Qtr') : (currentLang === 'hi' ? 'साल' : 'Year'));
+
+      periods.forEach((p, idx) => {
+        const pStartISO = toISO(p.start);
+        const pEndISO = toISO(p.end);
+        const openingBalance = runningBalance;
+
+        const pTx = sortedTx.filter(t => t.d >= p.start && t.d < p.end);
+        const endDayTx = (idx === periods.length - 1) ? sortedTx.filter(t => toISO(t.d) === endISO) : [];
+
+        let cursorDate = p.start;
+        let currentBal = openingBalance;
+        let periodGrossInterest = 0;
+        let midYearNet = 0;
+        const segments = [];
+
+        const txByDate = new Map();
+        pTx.forEach(t => {
+          const key = toISO(t.d);
+          if (!txByDate.has(key)) txByDate.set(key, []);
+          txByDate.get(key).push(t);
+        });
+
+        Array.from(txByDate.keys()).sort().forEach(dateKey => {
+          const txDateObj = parseISO(dateKey);
+          if (txDateObj > cursorDate) {
+            const { fraction, days } = yearFraction(cursorDate, txDateObj, dayMode);
+            const segInterest = Math.max(0, currentBal) * rate * fraction;
+            periodGrossInterest += segInterest;
+            segments.push({ from: toISO(cursorDate), to: dateKey, days, balance: currentBal, interest: segInterest, txs: [] });
+            cursorDate = txDateObj;
+          }
+          const dayTxs = txByDate.get(dateKey);
+          dayTxs.forEach(t => {
+            const delta = t.type === 'add' ? t.amount : -t.amount;
+            currentBal = Math.max(0, currentBal + delta);
+            midYearNet += delta;
+            cumulativeNetPrincipal += delta;
+          });
+          segments.push({ from: dateKey, to: dateKey, days: 0, balance: currentBal, interest: 0, txs: dayTxs });
+        });
+
+        if (p.end > cursorDate) {
+          const { fraction, days } = yearFraction(cursorDate, p.end, dayMode);
+          const segInterest = Math.max(0, currentBal) * rate * fraction;
+          periodGrossInterest += segInterest;
+          segments.push({ from: toISO(cursorDate), to: pEndISO, days, balance: currentBal, interest: segInterest, txs: [] });
+        }
+
+        if (endDayTx.length > 0) {
+          endDayTx.forEach(t => {
+            const delta = t.type === 'add' ? t.amount : -t.amount;
+            currentBal = Math.max(0, currentBal + delta);
+            midYearNet += delta;
+            cumulativeNetPrincipal += delta;
+          });
+          segments.push({ from: endISO, to: endISO, days: 0, balance: currentBal, interest: 0, txs: endDayTx });
+        }
+
+        const { fraction: periodYearFrac } = yearFraction(p.start, p.end, dayMode);
+        const periodMonths = periodYearFrac * 12;
+        const maxPayable = currentBal + periodGrossInterest;
+
+        let rawTaken = 0;
+        const periodRangeBreakdown = [];
+
+        if (mode === 'fixed') {
+          rawTaken = monthlyWithdrawal * periodMonths;
+        } else {
+          parsedRanges.forEach(r => {
+            if (r.fromD.getTime() === r.toD.getTime()) {
+              const inPeriod = (idx === periods.length - 1) ? (r.fromD >= p.start && r.fromD <= p.end) : (r.fromD >= p.start && r.fromD < p.end);
+              if (inPeriod) {
+                rawTaken += r.monthlyAmount;
+                periodRangeBreakdown.push({ fromDate: r.fromDate, toDate: r.toDate, months: 1, monthlyAmount: r.monthlyAmount, amount: r.monthlyAmount, note: r.note });
+              }
+            } else {
+              const oStart = r.fromD > p.start ? r.fromD : p.start;
+              const oEnd = r.toD < p.end ? r.toD : p.end;
+              if (oEnd > oStart) {
+                const { fraction: oFrac } = yearFraction(oStart, oEnd, dayMode);
+                const oMonths = oFrac * 12;
+                const amt = r.monthlyAmount * oMonths;
+                rawTaken += amt;
+                periodRangeBreakdown.push({ fromDate: toISO(oStart), toDate: toISO(oEnd), months: oMonths, monthlyAmount: r.monthlyAmount, amount: amt, note: r.note });
+              }
+            }
+          });
+        }
+
+        const periodTaken = Math.min(maxPayable, rawTaken);
+        const periodBakiInterest = periodGrossInterest - periodTaken;
+        const closingTotal = Math.max(0, currentBal + periodBakiInterest);
+
+        totalGrossInterest += periodGrossInterest;
+        totalMonthlyTaken += periodTaken;
+        totalBakiInterest += periodBakiInterest;
+        runningBalance = p.isCompoundedAtEnd ? closingTotal : currentBal;
+
+        periodResults.push({
+          index: idx + 1,
+          label: cycle === 'simple'
+            ? (currentLang === 'hi' ? 'पूरी अवधि' : 'Full Duration')
+            : `${unitWord} ${idx + 1}${!p.isCompoundedAtEnd && idx === periods.length - 1 ? (currentLang === 'hi' ? ' (चालू)' : ' (Cur.)') : ''}`,
+          asciiLabel: cycle === 'simple' ? 'Full Duration' : `Period ${idx + 1}`,
+          startISO: pStartISO, endISO: pEndISO,
+          openingBalance, midYearNet, periodGrossInterest, periodTaken, periodBakiInterest, periodMonths, closingTotal,
+          cumulativeNetPrincipal, cumulativeBakiInterest: totalBakiInterest,
+          segments, rangeBreakdown: periodRangeBreakdown,
+          periodTxs: [...pTx, ...endDayTx]
+        });
+      });
+
+      const finalTotal = Math.max(0, cumulativeNetPrincipal + totalBakiInterest);
+      return {
+        initialPrincipal, startISO, endISO, annualRatePct, monthlyWithdrawal, mode, cycle, dayMode,
+        cumulativeNetPrincipal, totalGrossInterest, totalMonthlyTaken, totalBakiInterest, finalTotal,
+        periodResults, sortedTx, parsedRanges
+      };
+    }
+
+    function calculate() {
+      const initialPrincipal = Math.max(0, parseFloat(el.initialAmount.value) || 0);
+      el.initialWords.textContent = formatIndianWords(initialPrincipal);
+
+      const start = parseISO(el.startDate.value);
+      const end = parseISO(el.endDate.value);
+      const annualRatePct = Math.max(0, parseFloat(el.annualRate.value) || 0);
+      const rate = annualRatePct / 100;
+      const monthlyWithdrawal = Math.max(0, parseFloat(el.monthlyTaken.value) || 0);
+      const cycle = el.cycle.value;
+      const dayMode = el.dayCount.value;
+
+      const initMonthlyInt = initialPrincipal * (rate / 12);
+      const initBaki = initMonthlyInt - monthlyWithdrawal;
+      el.monthlyPreview.textContent = currentLang === 'hi'
+        ? `शुरुआती मासिक ब्याज: ${formatINR(initMonthlyInt)} − लिया: ${formatINR(monthlyWithdrawal)} = बाकी: ${formatINR(initBaki)}/महीना`
+        : `Initial Monthly Interest: ${formatINR(initMonthlyInt)} − Taken: ${formatINR(monthlyWithdrawal)} = Unpaid: ${formatINR(initBaki)}/mo`;
+
+      el.rateBadge.textContent = `${annualRatePct.toFixed(2).replace(/\.00$/, '')}% p.a. (${(annualRatePct / 0.12).toFixed(1).replace(/\.0$/, '')} paisa/mo)`;
+
+      if (!start || !end || end < start || initialPrincipal <= 0) {
+        el.kpiPrincipal.textContent = formatINR(initialPrincipal);
+        el.kpiPrincipalSub.textContent = currentLang === 'hi' ? 'शुरुआती + शुद्ध जोड़ा' : 'Initial + Additions';
+        el.kpiTaken.textContent = '₹0';
+        el.kpiTakenSub.textContent = currentLang === 'hi' ? 'लिया गया कुल ब्याज' : 'Total received';
+        el.kpiInterest.textContent = '₹0';
+        el.kpiInterestSub.textContent = currentLang === 'hi' ? 'कुल ब्याज − लिया' : 'Gross Interest − Taken';
+        el.kpiTotal.textContent = formatINR(initialPrincipal);
+        el.kpiTotalWords.textContent = '';
+        el.kpiDuration.textContent = (start && end && end < start)
+          ? (currentLang === 'hi' ? 'अंतिम तारीख शुरुआती तारीख के बाद चुनें' : 'End date must be after Start date')
+          : (currentLang === 'hi' ? 'अवधि: 0 दिन' : 'Duration: 0 days');
+        el.periodCountBadge.textContent = `0 ${currentLang === 'hi' ? 'अवधि' : 'Periods'}`;
+        el.ledgerBody.innerHTML = `<tr><td colspan="7" style="padding:20px; text-align:center; color:var(--text-light);">${I18N[currentLang].emptyLedger}</td></tr>`;
+        lastReport = null;
+        renderChart([]);
+        renderCompareTab();
+        renderToolsTab();
+        return;
+      }
+
+      const res = runEngine({
+        initialPrincipal, start, end, annualRatePct, monthlyWithdrawal,
+        mode: takenMode, cycle, dayMode, txList: transactions, rangesList: intTakenEntries
+      });
+
+      const totalDays = daysBetweenActual(start, end);
+      const approxYears = (totalDays / 365).toFixed(2);
+      const netAdded = res.cumulativeNetPrincipal - initialPrincipal;
+
+      el.kpiPrincipal.textContent = formatINR(res.cumulativeNetPrincipal);
+      const txDetailsHtml = res.sortedTx.map(t => {
+        const isAdd = t.type === 'add';
+        const sign = isAdd ? '+' : '-';
+        const col = isAdd ? '#138808' : '#dc2626';
+        const tag = isAdd ? (currentLang === 'hi' ? '+ दिया' : '+ Given') : (currentLang === 'hi' ? '- लिया' : '- Taken');
+        const noteTxt = t.note ? ` • ${utils.escapeHtml(t.note)}` : '';
+        return `<div class="vy-kpi-detail-item"><span>• <strong>${formatDisplayDate(t.date)}</strong> (${tag}${noteTxt})</span><strong style="color:${col};">${sign}${formatINR(t.amount)}</strong></div>`;
+      }).join('');
+      el.kpiPrincipalSub.innerHTML = `
+        <div class="vy-kpi-detail-item"><span>• <strong>${formatDisplayDate(res.startISO)}</strong> (${currentLang === 'hi' ? 'शुरुआती मूलधन' : 'Initial Given'})</span><strong>${formatINR(initialPrincipal)}</strong></div>
+        ${txDetailsHtml}
+        ${res.sortedTx.length > 0 ? `<div class="vy-kpi-detail-item" style="border-top:1px dashed rgba(0,0,128,0.18); padding-top:2px; margin-top:2px;"><span>${currentLang === 'hi' ? 'शुद्ध बदलाव' : 'Net Added'} (${res.sortedTx.length})</span><strong>${netAdded >= 0 ? '+' : '-'}${formatINR(Math.abs(netAdded))}</strong></div>` : ''}
+      `;
+
+      el.kpiTaken.textContent = formatINR(res.totalMonthlyTaken);
+      if (takenMode === 'fixed') {
+        el.kpiTakenSub.innerHTML = `
+          <div class="vy-kpi-detail-item"><span>${formatINR(monthlyWithdrawal)}/mo × ~${(totalDays / 365 * 12).toFixed(1)} mo</span></div>
+          <div class="vy-kpi-detail-item"><span>${formatDisplayDate(res.startISO)} → ${formatDisplayDate(res.endISO)}</span></div>
+        `;
+      } else {
+        const rangeHtml = res.parsedRanges.slice(0, 4).map(r => `<div class="vy-kpi-detail-item"><span>• ${formatDisplayDate(r.fromDate)} → ${formatDisplayDate(r.toDate)}</span><strong>${formatINR(r.monthlyAmount)}/mo</strong></div>`).join('');
+        el.kpiTakenSub.innerHTML = rangeHtml || `<div>${res.parsedRanges.length} custom ranges</div>`;
+      }
+
+      const compoundedCnt = res.periodResults.filter((_, i) => i < res.periodResults.length - 1 && cycle !== 'simple').length;
+      el.kpiInterest.textContent = formatINR(res.totalBakiInterest);
+      el.kpiInterestSub.innerHTML = `
+        <div class="vy-kpi-detail-item"><span>${currentLang === 'hi' ? 'कुल ब्याज' : 'Gross Interest'}</span><strong>${formatINR(res.totalGrossInterest)}</strong></div>
+        <div class="vy-kpi-detail-item"><span>${currentLang === 'hi' ? 'लिया गया' : 'Less Taken'}</span><strong style="color:#d97706;">-${formatINR(res.totalMonthlyTaken)}</strong></div>
+        <div class="vy-kpi-detail-item"><span>${currentLang === 'hi' ? 'चक्रवृद्धि साल' : 'Compounded Yrs'}</span><strong>${compoundedCnt}</strong></div>
+      `;
+
+      el.kpiTotal.textContent = formatINR(res.finalTotal);
+      el.kpiTotalWords.textContent = formatIndianWords(res.finalTotal);
+      el.kpiDuration.innerHTML = `
+        <div>${currentLang === 'hi' ? 'मूलधन' : 'Principal'} ${formatINR(res.cumulativeNetPrincipal)} + ${currentLang === 'hi' ? 'बाकी' : 'Unpaid'} ${formatINR(res.totalBakiInterest)}</div>
+        <div>${formatDisplayDate(res.startISO)} → ${formatDisplayDate(res.endISO)} (${totalDays.toLocaleString('en-IN')} ${currentLang === 'hi' ? 'दिन' : 'days'} / ~${approxYears} ${currentLang === 'hi' ? 'साल' : 'yrs'})</div>
+      `;
+
+      el.periodCountBadge.textContent = `${res.periodResults.length} ${currentLang === 'hi' ? 'अवधि' : (res.periodResults.length === 1 ? 'Period' : 'Periods')}`;
+
+      lastReport = {
+        ...res,
+        transactionsSnapshot: [...res.sortedTx],
+        rangesSnapshot: [...res.parsedRanges]
+      };
+
+      renderLedger(res.periodResults);
+      renderChart(res.periodResults);
+      renderCompareTab();
+      renderToolsTab();
+    }
+
+    function renderTransactions() {
+      const sorted = [...transactions].sort((a, b) => a.date.localeCompare(b.date));
+      if (sorted.length === 0) {
+        el.txList.innerHTML = `<p style="text-align:center; padding:12px; border:1px dashed rgba(0,0,128,0.2); border-radius:10px; margin:0; font-size:0.75rem; color:var(--text-light);">${I18N[currentLang].emptyTx}</p>`;
+        return;
+      }
+      el.txList.innerHTML = sorted.map(tx => {
+        const isAdd = tx.type === 'add';
+        return `
+          <div class="vy-item-row">
+            <div style="min-width:0;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="vy-badge ${isAdd ? 'vy-badge-ok' : 'vy-badge-bad'}">${isAdd ? (currentLang === 'hi' ? '+ दिया' : '+ Given') : (currentLang === 'hi' ? '- लिया' : '- Taken')}</span>
+                <strong>${formatDisplayDate(tx.date)}</strong>
+              </div>
+              ${tx.note ? `<div style="font-size:0.72rem; color:var(--text-light); margin-top:2px;">${utils.escapeHtml(tx.note)}</div>` : ''}
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong class="vy-tabular" style="color:${isAdd ? '#138808' : '#dc2626'};">${isAdd ? '+' : '-'}${formatINR(tx.amount)}</strong>
+              <button type="button" data-del-id="${tx.id}" style="background:none; border:none; color:#dc2626; font-weight:800; cursor:pointer;">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderIntTakenList() {
+      const sorted = [...intTakenEntries].sort((a, b) => a.fromDate.localeCompare(b.fromDate));
+      el.intTakenCount.textContent = currentLang === 'hi' ? `${sorted.length} रेंज` : `${sorted.length} ${sorted.length === 1 ? 'range' : 'ranges'}`;
+      if (sorted.length === 0) {
+        el.intTakenList.innerHTML = `<p style="text-align:center; padding:10px; border:1px dashed rgba(255,153,51,0.5); border-radius:10px; margin:0; font-size:0.75rem; color:var(--text-light);">${I18N[currentLang].emptyInt}</p>`;
+        return;
+      }
+      el.intTakenList.innerHTML = sorted.map(item => `
+        <div class="vy-item-row">
+          <div style="min-width:0;">
+            <strong>${formatDisplayDate(item.fromDate)} → ${formatDisplayDate(item.toDate)}</strong>
+            ${item.note ? `<div style="font-size:0.72rem; color:var(--text-light);">${utils.escapeHtml(item.note)}</div>` : ''}
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+            <strong class="vy-tabular" style="color:#d97706;">${formatINR(item.monthlyAmount)}/mo</strong>
+            <button type="button" data-del-int-id="${item.id}" style="background:none; border:none; color:#dc2626; font-weight:800; cursor:pointer;">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderLedger(periods) {
+      if (periods.length === 0) { el.ledgerBody.innerHTML = ''; return; }
+      let html = '';
+      periods.forEach(p => {
+        const isOpen = expandedPeriods.has(p.index);
+        const netSign = p.midYearNet > 0 ? '+' : (p.midYearNet < 0 ? '-' : '');
+        const netCol = p.midYearNet > 0 ? '#138808' : (p.midYearNet < 0 ? '#dc2626' : '#64748b');
+        const bakiCol = p.periodBakiInterest >= 0 ? '#138808' : '#dc2626';
+
+        const midTxInline = (p.periodTxs && p.periodTxs.length > 0)
+          ? p.periodTxs.map(t => `<div style="font-size:0.65rem; color:var(--text-light); font-weight:500;">${formatDisplayDate(t.date)} (${t.type === 'add' ? (currentLang === 'hi' ? '+दिया' : '+Given') : (currentLang === 'hi' ? '-लिया' : '-Taken')}${t.note ? ': ' + utils.escapeHtml(t.note) : ''})</div>`).join('')
+          : '';
+        const dLbl = I18N[currentLang];
+        html += `
+          <tr data-period-idx="${p.index}" class="vy-period-row">
+            <td>
+              <div style="font-weight:700;"><span>${isOpen ? '▼' : '▶'}</span> ${p.label}</div>
+              <div style="font-size:0.68rem; color:var(--text-light);">${formatDisplayDate(p.startISO)} → ${formatDisplayDate(p.endISO)} (${p.periodMonths.toFixed(1)} mo)</div>
+            </td>
+            <td data-label="${dLbl.thOpening}" style="text-align:right;">${formatINR(p.openingBalance)}</td>
+            <td data-label="${dLbl.thMid}" style="text-align:right; color:${netCol}; font-weight:600;">
+              <div>${p.midYearNet === 0 ? '—' : netSign + formatINR(Math.abs(p.midYearNet))}</div>
+              ${midTxInline}
+            </td>
+            <td data-label="${dLbl.thGross}" style="text-align:right;">+${formatINR(p.periodGrossInterest)}</td>
+            <td data-label="${dLbl.thTaken}" style="text-align:right; color:#d97706; font-weight:600;">${p.periodTaken === 0 ? '—' : '-' + formatINR(p.periodTaken)}</td>
+            <td data-label="${dLbl.thBaki}" style="text-align:right; color:${bakiCol}; font-weight:700;">${p.periodBakiInterest >= 0 ? '+' : ''}${formatINR(p.periodBakiInterest)}</td>
+            <td data-label="${dLbl.thClosing}" style="text-align:right; font-weight:800;">${formatINR(p.closingTotal)}</td>
+          </tr>
+        `;
+
+        if (isOpen) {
+          const detailRows = p.segments.map(seg => {
+            if (seg.txs && seg.txs.length > 0) {
+              return seg.txs.map(t => `
+                <div style="display:flex; justify-content:space-between; gap:8px;">
+                  <span>• <strong>${formatDisplayDate(seg.from)}</strong>: ${t.type === 'add' ? (currentLang === 'hi' ? 'दिया' : 'Added') : (currentLang === 'hi' ? 'वापस लिया' : 'Returned')} ${formatINR(t.amount)} ${t.note ? `(${utils.escapeHtml(t.note)})` : ''}</span>
+                  <strong>${currentLang === 'hi' ? 'शेष' : 'Bal'} → ${formatINR(seg.balance)}</strong>
+                </div>
+              `).join('');
+            }
+            return `
+              <div style="display:flex; justify-content:space-between; gap:8px;">
+                <span>${formatDisplayDate(seg.from)} → ${formatDisplayDate(seg.to)} (${currentLang === 'hi' ? `${seg.days} दिन • ${formatINR(seg.balance)} पर` : `${seg.days} days on ${formatINR(seg.balance)}`})</span>
+                <strong>+${formatINRPrecise(seg.interest)}</strong>
+              </div>
+            `;
+          }).join('');
+
+          let takenDetailsHtml = '';
+          if (takenMode === 'custom' && p.rangeBreakdown.length > 0) {
+            takenDetailsHtml = `
+              <div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(255,153,51,0.5); color:#b45309;">
+                <strong>${currentLang === 'hi' ? 'लिया गया ब्याज (तारीख से तारीख):' : 'Interest Taken (From–To):'}</strong>
+                ${p.rangeBreakdown.map(rb => `
+                  <div style="display:flex; justify-content:space-between; gap:8px;">
+                    <span>• ${formatDisplayDate(rb.fromDate)} → ${formatDisplayDate(rb.toDate)} (${rb.months.toFixed(2)} mo × ${formatINR(rb.monthlyAmount)}/mo)</span>
+                    <strong>-${formatINRPrecise(rb.amount)}</strong>
+                  </div>
+                `).join('')}
+              </div>
+            `;
+          }
+
+          html += `
+            <tr class="vy-detail-row">
+              <td colspan="7" style="background:rgba(255,153,51,0.05); padding:10px;">
+                <div class="vy-detail-box">
+                  ${detailRows}
+                  ${takenDetailsHtml}
+                  <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:4px; padding-top:4px; border-top:1px solid var(--border-soft);">
+                    <span>${currentLang === 'hi' ? 'कुल ब्याज' : 'Gross'}: <strong>${formatINRPrecise(p.periodGrossInterest)}</strong> − ${currentLang === 'hi' ? 'लिया' : 'Taken'}: <strong style="color:#d97706;">${formatINRPrecise(p.periodTaken)}</strong></span>
+                    <span>${currentLang === 'hi' ? 'बाकी चक्रवृद्धि ब्याज' : 'Unpaid Compounded'}: <strong style="color:#138808;">${formatINRPrecise(p.periodBakiInterest)}</strong></span>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
+      });
+      el.ledgerBody.innerHTML = html;
+      if (el.btnExpandAll) {
+        const allOpen = periods.length > 0 && expandedPeriods.size === periods.length;
+        el.btnExpandAll.textContent = allOpen ? I18N[currentLang].btnCollapseAll : I18N[currentLang].btnExpandAll;
+      }
+    }
+
+    function renderChart(periods, forceLight = false) {
+      if (typeof Chart === 'undefined' || !el.chartCanvas) return;
+      if (chartInstance) chartInstance.destroy();
+
+      const isDark = !forceLight && document.body.classList.contains('dark-mode');
+      const tickColor = isDark ? '#cbd5e1' : '#334155';
+      const gridColor = isDark ? 'rgba(203,213,225,0.12)' : 'rgba(0,0,128,0.08)';
+
+      if (chartType === 'doughnut') {
+        const pVal = lastReport ? Math.round(lastReport.cumulativeNetPrincipal) : 0;
+        const bVal = lastReport ? Math.round(Math.max(0, lastReport.totalBakiInterest)) : 0;
+        const tVal = lastReport ? Math.round(lastReport.totalMonthlyTaken) : 0;
+        chartInstance = new Chart(el.chartCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: [
+              I18N[currentLang].chartPrincipal,
+              I18N[currentLang].chartBaki,
+              currentLang === 'hi' ? 'लिया गया ब्याज (₹)' : 'Interest Taken (₹)'
+            ],
+            datasets: [{
+              data: [pVal, bVal, tVal],
+              backgroundColor: ['#FF9933', '#138808', '#000080'],
+              borderWidth: 2,
+              borderColor: isDark ? '#0f172a' : '#ffffff',
+              hoverOffset: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: forceLight ? false : undefined,
+            cutout: '62%',
+            plugins: {
+              legend: { position: 'bottom', labels: { color: tickColor } },
+              tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ₹${Number(ctx.raw).toLocaleString('en-IN')}` } }
+            }
+          }
+        });
+        return;
+      }
+
+      const labels = periods.map(p => p.label);
+      const principalSeries = periods.map(p => Math.round(p.cumulativeNetPrincipal));
+      const bakiSeries = periods.map(p => Math.round(Math.max(0, p.cumulativeBakiInterest)));
+      const totalSeries = periods.map(p => Math.round(p.closingTotal));
+
+      const datasets = chartType === 'line'
+        ? [
+            { label: currentLang === 'hi' ? 'कुल बकाया (₹)' : 'Total Balance (₹)', data: totalSeries, borderColor: '#000080', backgroundColor: 'rgba(0,0,128,0.12)', fill: true, tension: 0.3, borderWidth: 3 },
+            { label: I18N[currentLang].chartPrincipal, data: principalSeries, borderColor: '#FF9933', backgroundColor: 'rgba(255,153,51,0.12)', fill: false, tension: 0.3, borderWidth: 2, borderDash: [5, 4] }
+          ]
+        : [
+            { label: I18N[currentLang].chartPrincipal, data: principalSeries, backgroundColor: '#FF9933', borderRadius: 4 },
+            { label: I18N[currentLang].chartBaki, data: bakiSeries, backgroundColor: '#138808', borderRadius: 4 }
+          ];
+
+      chartInstance = new Chart(el.chartCanvas, {
+        type: chartType === 'line' ? 'line' : 'bar',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: forceLight ? false : undefined,
+          scales: {
+            x: { stacked: chartType === 'bar', grid: { display: false }, ticks: { color: tickColor } },
+            y: {
+              stacked: chartType === 'bar',
+              grid: { color: gridColor },
+              ticks: {
+                color: tickColor,
+                callback: (v) => v >= 10000000 ? '₹' + (v / 10000000).toFixed(1) + 'Cr' : v >= 100000 ? '₹' + (v / 100000).toFixed(1) + 'L' : '₹' + v.toLocaleString('en-IN')
+              }
+            }
+          },
+          plugins: {
+            legend: { labels: { color: tickColor } },
+            tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ₹${Number(ctx.raw).toLocaleString('en-IN')}` } }
+          }
+        }
+      });
+    }
+
+    function renderCompareTab() {
+      if (!lastReport) {
+        el.compareGrid.innerHTML = `<p style="grid-column:1/-1; color:var(--text-light); font-size:0.82rem;">${I18N[currentLang].emptyLedger}</p>`;
+        el.whatIfResult.innerHTML = '';
+        return;
+      }
+      const start = parseISO(lastReport.startISO);
+      const end = parseISO(lastReport.endISO);
+
+      const zeroTaken = runEngine({
+        initialPrincipal: lastReport.initialPrincipal, start, end,
+        annualRatePct: lastReport.annualRatePct, monthlyWithdrawal: 0,
+        mode: 'fixed', cycle: lastReport.cycle, dayMode: lastReport.dayMode,
+        txList: transactions, rangesList: []
+      });
+
+      const simpleRes = runEngine({
+        initialPrincipal: lastReport.initialPrincipal, start, end,
+        annualRatePct: lastReport.annualRatePct, monthlyWithdrawal: lastReport.monthlyWithdrawal,
+        mode: lastReport.mode, cycle: 'simple', dayMode: lastReport.dayMode,
+        txList: transactions, rangesList: intTakenEntries
+      });
+
+      const cards = [
+        {
+          title: currentLang === 'hi' ? 'वर्तमान सेटअप' : 'Current Setup',
+          badge: currentLang === 'hi' ? 'सक्रिय' : 'Active',
+          badgeClass: 'vy-badge-info',
+          total: lastReport.finalTotal,
+          gross: lastReport.totalGrossInterest,
+          taken: lastReport.totalMonthlyTaken,
+          diff: 0
+        },
+        {
+          title: currentLang === 'hi' ? 'बिना ब्याज लिए (0 Payout)' : 'Full Compounding (₹0 Taken)',
+          badge: currentLang === 'hi' ? 'अधिकतम बढ़त' : 'Max Growth',
+          badgeClass: 'vy-badge-ok',
+          total: zeroTaken.finalTotal,
+          gross: zeroTaken.totalGrossInterest,
+          taken: 0,
+          diff: zeroTaken.finalTotal - lastReport.finalTotal
+        },
+        {
+          title: currentLang === 'hi' ? 'साधारण ब्याज (Simple)' : 'Simple Interest (No Compound)',
+          badge: currentLang === 'hi' ? 'बिना चक्रवृद्धि' : 'No Compounding',
+          badgeClass: 'vy-badge-warn',
+          total: simpleRes.finalTotal,
+          gross: simpleRes.totalGrossInterest,
+          taken: simpleRes.totalMonthlyTaken,
+          diff: simpleRes.finalTotal - lastReport.finalTotal
+        }
+      ];
+
+      el.compareGrid.innerHTML = cards.map(c => `
+        <div class="vy-compare-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+            <strong style="font-size:0.8rem; color:var(--text-dark);">${c.title}</strong>
+            <span class="vy-badge ${c.badgeClass}">${c.badge}</span>
+          </div>
+          <div class="vy-tabular" style="font-size:1.2rem; font-weight:800; color:#138808; margin-bottom:6px;">${formatINR(c.total)}</div>
+          <div style="font-size:0.74rem; color:var(--text-light); display:flex; flex-direction:column; gap:2px;">
+            <div>${currentLang === 'hi' ? 'कुल ब्याज' : 'Gross Int'}: <strong>${formatINR(c.gross)}</strong></div>
+            <div>${currentLang === 'hi' ? 'लिया गया' : 'Taken'}: <strong>${formatINR(c.taken)}</strong></div>
+            ${c.diff !== 0 ? `<div style="color:${c.diff > 0 ? '#138808' : '#dc2626'}; font-weight:700;">${currentLang === 'hi' ? 'अंतर' : 'Delta'}: ${c.diff > 0 ? '+' : '-'}${formatINR(Math.abs(c.diff))}</div>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      updateWhatIfSlider();
+    }
+
+    function updateWhatIfSlider() {
+      if (!lastReport) return;
+      const simRate = parseFloat(el.whatIfSlider.value) || 12;
+      const simPaisa = (simRate / 0.12).toFixed(1).replace(/\.0$/, '');
+      el.whatIfRateBadge.textContent = `${simRate}% p.a. (${simPaisa}p/mo)`;
+
+      const simRes = runEngine({
+        initialPrincipal: lastReport.initialPrincipal,
+        start: parseISO(lastReport.startISO),
+        end: parseISO(lastReport.endISO),
+        annualRatePct: simRate,
+        monthlyWithdrawal: lastReport.monthlyWithdrawal,
+        mode: lastReport.mode,
+        cycle: lastReport.cycle,
+        dayMode: lastReport.dayMode,
+        txList: transactions,
+        rangesList: intTakenEntries
+      });
+      const delta = simRes.finalTotal - lastReport.finalTotal;
+      el.whatIfResult.innerHTML = `
+        <div>${currentLang === 'hi' ? 'अनुमानित राशि' : 'Simulated Balance'}: <strong class="vy-tabular" style="color:var(--text-dark); font-size:0.95rem;">${formatINR(simRes.finalTotal)}</strong></div>
+        <div>${currentLang === 'hi' ? 'वर्तमान से अंतर' : 'Difference vs Current'}: <strong class="vy-tabular" style="color:${delta >= 0 ? '#138808' : '#dc2626'};">${delta >= 0 ? '+' : '-'}${formatINR(Math.abs(delta))}</strong></div>
+      `;
+    }
+
+    function renderToolsTab() {
+      const p = Math.max(0, parseFloat(el.initialAmount.value) || 0);
+      const r = Math.max(0, parseFloat(el.annualRate.value) || 0);
+      const safeMonthly = p * (r / 100 / 12);
+      el.safeWithdrawalVal.textContent = `${formatINR(safeMonthly)} / mo`;
+      el.safeWithdrawalSub.textContent = p > 0 && r > 0
+        ? (currentLang === 'hi' ? `${formatINR(p)} पर ${r}% की दर से` : `Based on ${formatINR(p)} at ${r}% p.a.`)
+        : 'Enter principal and rate';
+
+      if (r > 0) {
+        const exactDouble = Math.log(2) / Math.log(1 + r / 100);
+        const rule72 = 72 / r;
+        el.doubleTimeVal.textContent = `${exactDouble.toFixed(2)} yrs`;
+        el.doubleTimeSub.textContent = `Rule of 72 approx: ${rule72.toFixed(2)} yrs`;
+      } else {
+        el.doubleTimeVal.textContent = '—';
+        el.doubleTimeSub.textContent = 'Enter interest rate > 0%';
+      }
+
+      const target = Math.max(0, parseFloat(el.targetAmt.value) || 0);
+      const yrs = Math.max(0.1, parseFloat(el.targetYears.value) || 0);
+      if (p > 0 && target > p && yrs > 0) {
+        const reqRate = (Math.pow(target / p, 1 / yrs) - 1) * 100;
+        const reqPaisa = reqRate / 0.12;
+        el.targetResult.textContent = `${reqRate.toFixed(2)}% (${reqPaisa.toFixed(1)}p)`;
+      } else {
+        el.targetResult.textContent = '—';
+      }
+    }
+
+    function loadSavedAccountsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_ACCOUNTS_KEY);
+        savedAccounts = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(savedAccounts)) savedAccounts = [];
+      } catch (e) { savedAccounts = []; }
+      renderSavedAccounts();
+    }
+
+    function persistSavedAccounts() {
+      try { localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify(savedAccounts)); } catch (e) {}
+    }
+
+    function renderSavedAccounts() {
+      if (savedAccounts.length === 0) {
+        el.savedList.innerHTML = `<p style="text-align:center; padding:16px; border:1px dashed var(--border-soft); border-radius:10px; color:var(--text-light); font-size:0.78rem;">${currentLang === 'hi' ? 'अभी कोई खाता सेव नहीं है। ऊपर से अपना वर्तमान हिसाब सेव करें।' : 'No saved accounts yet. Save your current calculation above.'}</p>`;
+        return;
+      }
+      el.savedList.innerHTML = savedAccounts.map(acc => `
+        <div class="vy-item-row">
+          <div style="min-width:0;">
+            <strong style="color:var(--text-dark);">${utils.escapeHtml(acc.name)}</strong>
+            <div style="font-size:0.72rem; color:var(--text-light);">
+              ${formatINR(acc.state.initialAmount)} • ${acc.state.annualRate}% p.a. • ${acc.state.startDate} → ${acc.state.endDate}
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <button type="button" class="vy-chip" data-load-acc="${acc.id}" style="background:#138808; color:#fff; border-color:#138808;">${currentLang === 'hi' ? 'लोड करें' : 'Load'}</button>
+            <button type="button" class="vy-chip" data-del-acc="${acc.id}" style="color:#dc2626;">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function applyStateObject(s) {
+      el.initialAmount.value = s.initialAmount ?? '';
+      el.startDate.value = s.startDate ?? '';
+      el.endDate.value = s.endDate ?? '';
+      el.annualRate.value = s.annualRate ?? '';
+      el.paisaRate.value = s.paisaRate ?? '';
+      el.monthlyTaken.value = s.monthlyTaken ?? '';
+      el.cycle.value = s.cycle || 'anniversary';
+      el.dayCount.value = s.dayCount || 'actual365';
+      transactions = Array.isArray(s.transactions) ? s.transactions : [];
+      intTakenEntries = Array.isArray(s.intTakenEntries) ? s.intTakenEntries : [];
+      setTakenMode(s.takenMode === 'custom' ? 'custom' : 'fixed');
+      expandedPeriods.clear();
+      renderTransactions();
+      renderIntTakenList();
+      renderSavedAccounts();
+      calculate();
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      const dict = I18N[lang];
+      root.querySelectorAll('[data-vi18n]').forEach(node => {
+        const key = node.getAttribute('data-vi18n');
+        if (dict[key]) node.textContent = dict[key];
+      });
+      el.btnLangEn.classList.toggle('active', lang === 'en');
+      el.btnLangHi.classList.toggle('active', lang === 'hi');
+      renderTransactions();
+      renderIntTakenList();
+      renderSavedAccounts();
+      calculate();
+    }
+
+    function setTakenMode(mode) {
+      takenMode = mode;
+      el.btnModeFixed.classList.toggle('active', mode === 'fixed');
+      el.btnModeCustom.classList.toggle('active', mode === 'custom');
+      el.panelFixed.classList.toggle('vy-hidden', mode !== 'fixed');
+      el.panelCustom.classList.toggle('vy-hidden', mode !== 'custom');
+      calculate();
+    }
+
+    // Build clean white A4-ready export DOM matching original 3-page layout
+    function buildVyajExportRoot() {
+      const r = lastReport;
+      const wrap = document.createElement('div');
+      wrap.id = 'vyajPdfExportRoot';
+      wrap.style.cssText = "background:#ffffff; color:#111827; padding:10px 14px; font-family:'Poppins','Noto Sans Devanagari',system-ui,-apple-system,sans-serif; width:620px; max-width:620px; box-sizing:border-box; font-size:14.8px; line-height:1.52;";
+
+      const styleEl = document.createElement('style');
+      styleEl.textContent = `
+        #vyajPdfExportRoot { box-sizing:border-box !important; color:#000000 !important; font-family:'Poppins','Noto Sans Devanagari',system-ui,-apple-system,sans-serif !important; font-weight:600 !important; font-size:14.8px !important; line-height:1.52 !important; letter-spacing:0 !important; }
+        #vyajPdfExportRoot * { box-sizing:border-box !important; letter-spacing:0 !important; overflow:visible !important; }
+        #vyajPdfExportRoot .vy-kpi-label { font-size:12px !important; line-height:1.55 !important; text-transform:none !important; letter-spacing:0 !important; color:#556B8F !important; font-weight:600 !important; padding:1px 0 !important; }
+        #vyajPdfExportRoot .vy-kpi-val { font-size:1.25rem !important; line-height:1.35 !important; font-weight:800 !important; }
+        #vyajPdfExportRoot .vy-kpi-detail-list { font-size:12.5px !important; line-height:1.48 !important; color:#334155 !important; font-weight:500 !important; }
+        #vyajPdfExportRoot .vy-card, #vyajPdfExportRoot .vy-kpi-card { background:#f8fafc !important; border:1px solid #cbd5e1 !important; border-top:2px solid #FF9933 !important; border-bottom:2px solid #138808 !important; box-shadow:none !important; padding:11px !important; margin-bottom:10px !important; border-radius:10px !important; }
+        #vyajPdfExportRoot .vy-kpi-hero { background:#138808 !important; color:#ffffff !important; border-radius:10px !important; padding:11px !important; box-shadow:none !important; }
+        #vyajPdfExportRoot .vy-kpi-hero * { color:#ffffff !important; }
+        #vyajPdfExportRoot table { width:100% !important; font-size:12.5px !important; border-collapse:collapse !important; }
+        #vyajPdfExportRoot th, #vyajPdfExportRoot td { padding:5px 6px !important; border-bottom:1px solid #cbd5e1 !important; line-height:1.45 !important; }
+        #vyajPdfExportRoot th { background:#f1f5f9 !important; font-weight:700 !important; color:#1e293b !important; }
+      `;
+      wrap.appendChild(styleEl);
+
+      const hdr = document.createElement('div');
+      hdr.style.cssText = "border-bottom:2px solid #FF9933; padding-bottom:8px; margin-bottom:12px;";
+      hdr.innerHTML = `<h1 style="margin:0; font-size:18px; color:#000080 !important;">₹% Interest Calculator Pro Statement</h1><p style="margin:4px 0 0 0; font-size:11.5px;"><strong>Period:</strong> ${formatDisplayDate(r.startISO)} → ${formatDisplayDate(r.endISO)} | <strong>Rate:</strong> ${r.annualRatePct}% p.a. (${(r.annualRatePct / 0.12).toFixed(1).replace(/\.0$/, '')} paisa/mo) | <strong>Initial:</strong> ${formatINR(r.initialPrincipal)}</p>`;
+      wrap.appendChild(hdr);
+
+      const kpiClone = root.querySelector('#vyKpiStrip').cloneNode(true);
+      kpiClone.style.cssText = "display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:12px;";
+      wrap.appendChild(kpiClone);
+
+      if (el.chartCanvas && r.periodResults.length > 0) {
+        const wasDark = document.body.classList.contains('dark-mode');
+        if (wasDark) renderChart(r.periodResults, true);
+        const chartCard = document.createElement('div');
+        chartCard.className = 'vy-card';
+        chartCard.innerHTML = `<h3 style="margin:0 0 8px 0; font-size:14px; color:#000080 !important;">${I18N[currentLang].chartTitle}</h3>`;
+        const img = document.createElement('img');
+        img.src = el.chartCanvas.toDataURL('image/png');
+        img.style.cssText = "width:100%; max-height:220px; object-fit:contain; display:block;";
+        chartCard.appendChild(img);
+        wrap.appendChild(chartCard);
+        if (wasDark) renderChart(r.periodResults, false);
+      }
+
+      const tblCard = document.createElement('div');
+      tblCard.className = 'vy-card';
+      tblCard.innerHTML = `<h3 style="margin:0 0 8px 0; font-size:14px; color:#000080 !important;">${I18N[currentLang].ledgerTitle} (${r.periodResults.length} Periods)</h3>`;
+      const tbl = document.createElement('table');
+      tbl.innerHTML = `
+        <thead>
+          <tr>
+            <th>Period</th><th style="text-align:right;">Opening</th><th style="text-align:right;">Mid-Yr</th><th style="text-align:right;">Interest</th><th style="text-align:right;">Taken</th><th style="text-align:right;">Unpaid Int.</th><th style="text-align:right;">Closing</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${r.periodResults.map(p => {
+            const pdfMidDates = (p.periodTxs && p.periodTxs.length > 0)
+              ? p.periodTxs.map(t => `<div style="font-size:9.5px; color:#475569 !important;">${formatDisplayDate(t.date)} (${t.type === 'add' ? (currentLang === 'hi' ? '+दिया' : '+Given') : (currentLang === 'hi' ? '-लिया' : '-Taken')})</div>`).join('')
+              : '';
+            return `
+            <tr>
+              <td><strong style="color:#000080;">${p.label}</strong><br/><span style="font-size:10px; color:#475569 !important;">${formatDisplayDate(p.startISO)} → ${formatDisplayDate(p.endISO)} (${p.periodMonths.toFixed(1)} mo)</span></td>
+              <td style="text-align:right; color:#000080; font-weight:600;">${formatINR(p.openingBalance)}</td>
+              <td style="text-align:right; color:${p.midYearNet > 0 ? '#138808' : (p.midYearNet < 0 ? '#dc2626' : '#64748b')}; font-weight:700;"><div>${p.midYearNet === 0 ? '—' : (p.midYearNet > 0 ? '+' : '-') + formatINR(Math.abs(p.midYearNet))}</div>${pdfMidDates}</td>
+              <td style="text-align:right; color:#2563eb; font-weight:600;">+${formatINR(p.periodGrossInterest)}</td>
+              <td style="text-align:right; color:#d97706; font-weight:600;">${p.periodTaken === 0 ? '—' : '-' + formatINR(p.periodTaken)}</td>
+              <td style="text-align:right; color:${p.periodBakiInterest >= 0 ? '#138808' : '#dc2626'}; font-weight:700;">${p.periodBakiInterest >= 0 ? '+' : ''}${formatINR(p.periodBakiInterest)}</td>
+              <td style="text-align:right; color:#7c3aed; font-weight:800;">${formatINR(p.closingTotal)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      `;
+      tblCard.appendChild(tbl);
+      wrap.appendChild(tblCard);
+
+      if (r.transactionsSnapshot.length > 0) {
+        const txCard = document.createElement('div');
+        txCard.className = 'vy-card';
+        const netDelta = r.cumulativeNetPrincipal - r.initialPrincipal;
+        txCard.innerHTML = `<h3 style="margin:0 0 6px 0; font-size:14px; color:#000080 !important;">${I18N[currentLang].sec2Title} (${r.transactionsSnapshot.length})</h3>
+          <table>
+            <thead><tr><th>Date</th><th>Type</th><th>Note / Details</th><th style="text-align:right;">Amount</th></tr></thead>
+            <tbody>
+              <tr><td><strong>${formatDisplayDate(r.startISO)}</strong></td><td>Initial Given</td><td>Opening Principal</td><td style="text-align:right; font-weight:700; color:#000080;">${formatINR(r.initialPrincipal)}</td></tr>
+              ${r.transactionsSnapshot.map(t => `<tr><td><strong>${formatDisplayDate(t.date)}</strong></td><td style="color:${t.type === 'add' ? '#138808' : '#dc2626'}; font-weight:600;">${t.type === 'add' ? (currentLang === 'hi' ? '+ दिया (जमा)' : '+ Given (Added)') : (currentLang === 'hi' ? '- लिया (वापस)' : '- Taken (Returned)')}</td><td>${t.note ? utils.escapeHtml(t.note) : '—'}</td><td style="text-align:right; font-weight:700; color:${t.type === 'add' ? '#138808' : '#dc2626'};">${t.type === 'add' ? '+' : '-'}${formatINR(t.amount)}</td></tr>`).join('')}
+              <tr style="background:#f1f5f9;"><td colspan="3"><strong>Net Principal Given (Initial + Mid-Year Net <span style="color:${netDelta >= 0 ? '#138808' : '#dc2626'};">${netDelta >= 0 ? '+' : '-'}${formatINR(Math.abs(netDelta))}</span>)</strong></td><td style="text-align:right; font-weight:800; color:#ea580c;">${formatINR(r.cumulativeNetPrincipal)}</td></tr>
+            </tbody>
+          </table>`;
+        wrap.appendChild(txCard);
+      }
+
+      if (r.mode === 'custom' && r.rangesSnapshot && r.rangesSnapshot.length > 0) {
+        const rngCard = document.createElement('div');
+        rngCard.className = 'vy-card';
+        rngCard.innerHTML = `<h3 style="margin:0 0 6px 0; font-size:14px; color:#000080 !important;">Custom Interest Taken Ranges (${r.rangesSnapshot.length})</h3>
+          <table>
+            <thead><tr><th>From Date</th><th>To Date</th><th>Note</th><th style="text-align:right;">Monthly Taken</th></tr></thead>
+            <tbody>
+              ${r.rangesSnapshot.map(rg => `<tr><td>${formatDisplayDate(rg.fromDate)}</td><td>${formatDisplayDate(rg.toDate)}</td><td>${rg.note ? utils.escapeHtml(rg.note) : '—'}</td><td style="text-align:right; font-weight:700; color:#d97706;">${formatINR(rg.monthlyAmount)}/mo</td></tr>`).join('')}
+            </tbody>
+          </table>`;
+        wrap.appendChild(rngCard);
+      }
+
+      return wrap;
+    }
+
+    // Event Bindings
+    el.btnLangEn.addEventListener('click', () => applyLanguage('en'));
+    el.btnLangHi.addEventListener('click', () => applyLanguage('hi'));
+    el.btnModeFixed.addEventListener('click', () => setTakenMode('fixed'));
+    el.btnModeCustom.addEventListener('click', () => setTakenMode('custom'));
+
+    el.btnTheme.addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark-mode');
+      el.btnTheme.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+      try { localStorage.setItem('vyaj_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      calculate();
+    });
+    try {
+      if (localStorage.getItem('vyaj_theme') === 'dark') {
+        document.body.classList.add('dark-mode');
+        el.btnTheme.textContent = '☀️ Light';
+      }
+    } catch (e) {}
+
+    root.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        root.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
+        el.tabOverview.classList.toggle('vy-hidden', target !== 'overview');
+        el.tabCompare.classList.toggle('vy-hidden', target !== 'compare');
+        el.tabTools.classList.toggle('vy-hidden', target !== 'tools');
+        el.tabSaved.classList.toggle('vy-hidden', target !== 'saved');
+      });
+    });
+
+    root.querySelectorAll('[data-chart-type]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        chartType = btn.getAttribute('data-chart-type');
+        root.querySelectorAll('[data-chart-type]').forEach(b => b.classList.toggle('active', b === btn));
+        if (lastReport) renderChart(lastReport.periodResults);
+      });
+    });
+
+    root.querySelectorAll('[data-add-amt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cur = parseFloat(el.initialAmount.value) || 0;
+        el.initialAmount.value = cur + Number(btn.getAttribute('data-add-amt'));
+        calculate();
+      });
+    });
+    root.querySelectorAll('[data-add-yrs]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const s = parseISO(el.startDate.value) || new Date();
+        const yrs = Number(btn.getAttribute('data-add-yrs'));
+        el.startDate.value = toISO(s);
+        el.endDate.value = toISO(addMonthsUTC(s, yrs * 12));
+        calculate();
+      });
+    });
+    root.querySelectorAll('[data-end-today]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const now = new Date();
+        el.endDate.value = toISO(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
+        calculate();
+      });
+    });
+    root.querySelectorAll('[data-paisa]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = Number(btn.getAttribute('data-paisa'));
+        el.paisaRate.value = p;
+        el.annualRate.value = (p * 0.12).toFixed(2).replace(/\.00$/, '');
+        calculate();
+      });
+    });
+
+    el.annualRate.addEventListener('input', () => {
+      const val = parseFloat(el.annualRate.value);
+      el.paisaRate.value = isFinite(val) ? (val / 0.12).toFixed(2).replace(/\.00$/, '') : '';
+      calculate();
+    });
+    el.paisaRate.addEventListener('input', () => {
+      const val = parseFloat(el.paisaRate.value);
+      el.annualRate.value = isFinite(val) ? (val * 0.12).toFixed(2).replace(/\.00$/, '') : '';
+      calculate();
+    });
+    [el.initialAmount, el.startDate, el.endDate, el.monthlyTaken, el.cycle, el.dayCount].forEach(inp => {
+      inp.addEventListener('input', calculate);
+      inp.addEventListener('change', calculate);
+    });
+
+    el.whatIfSlider.addEventListener('input', updateWhatIfSlider);
+    [el.targetAmt, el.targetYears].forEach(inp => inp.addEventListener('input', renderToolsTab));
+
+    el.btnExpandAll.addEventListener('click', () => {
+      if (!lastReport || lastReport.periodResults.length === 0) return;
+      if (expandedPeriods.size === lastReport.periodResults.length) expandedPeriods.clear();
+      else lastReport.periodResults.forEach(p => expandedPeriods.add(p.index));
+      renderLedger(lastReport.periodResults);
+    });
+
+    el.txForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const dateVal = el.txDate.value;
+      const amountVal = parseFloat(el.txAmount.value);
+      const typeVal = el.txType.value;
+      const noteVal = el.txNote.value.trim();
+      if (!dateVal || !isFinite(amountVal) || amountVal <= 0) { vyNotify('Please enter a valid date and amount.', true); return; }
+      if (el.startDate.value && el.endDate.value && (dateVal < el.startDate.value || dateVal > el.endDate.value)) {
+        vyNotify('Transaction date must be between Start Date and End Date.', true); return;
+      }
+      transactions.push({ id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), date: dateVal, amount: amountVal, type: typeVal, note: noteVal });
+      el.txAmount.value = ''; el.txNote.value = '';
+      renderTransactions(); calculate();
+      vyNotify(currentLang === 'hi' ? 'एंट्री जुड़ गई।' : 'Transaction added!');
+    });
+
+    el.txList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-id]');
+      if (!btn) return;
+      transactions = transactions.filter(t => t.id !== btn.getAttribute('data-del-id'));
+      renderTransactions(); calculate();
+    });
+
+    el.intTakenForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fromVal = el.intFromDate.value, toVal = el.intToDate.value, amountVal = parseFloat(el.intAmount.value), noteVal = el.intNote.value.trim();
+      if (!fromVal || !toVal || !isFinite(amountVal) || amountVal <= 0) { vyNotify('Please enter From Date, To Date, and monthly amount.', true); return; }
+      if (toVal < fromVal) { vyNotify('To Date must be on or after From Date.', true); return; }
+      intTakenEntries.push({ id: 'it_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), fromDate: fromVal, toDate: toVal, monthlyAmount: amountVal, note: noteVal });
+      el.intAmount.value = ''; el.intNote.value = '';
+      renderIntTakenList(); calculate();
+      vyNotify(currentLang === 'hi' ? 'रेंज एंट्री जुड़ गई।' : 'Range added!');
+    });
+
+    el.intTakenList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-int-id]');
+      if (!btn) return;
+      intTakenEntries = intTakenEntries.filter(t => t.id !== btn.getAttribute('data-del-int-id'));
+      renderIntTakenList(); calculate();
+    });
+
+    el.ledgerBody.addEventListener('click', (e) => {
+      const row = e.target.closest('tr[data-period-idx]');
+      if (!row) return;
+      const idx = Number(row.getAttribute('data-period-idx'));
+      if (expandedPeriods.has(idx)) expandedPeriods.delete(idx); else expandedPeriods.add(idx);
+      if (lastReport) renderLedger(lastReport.periodResults);
+    });
+
+    el.btnClearTx.addEventListener('click', () => { transactions = []; renderTransactions(); calculate(); });
+    el.btnClearInt.addEventListener('click', () => { intTakenEntries = []; renderIntTakenList(); calculate(); });
+
+    el.btnClearAllInputs.addEventListener('click', () => {
+      applyStateObject({
+        initialAmount: '', startDate: '', endDate: '', annualRate: '', paisaRate: '',
+        monthlyTaken: '', cycle: 'anniversary', dayCount: 'actual365', takenMode: 'fixed',
+        transactions: [], intTakenEntries: []
+      });
+      vyNotify(currentLang === 'hi' ? 'सभी फ़ील्ड साफ़ किए गए।' : 'Cleared all inputs.');
+    });
+
+    function loadExampleData(silent) {
+      applyStateObject({
+        initialAmount: '10000000',
+        startDate: '2021-01-01',
+        endDate: '2026-11-24',
+        annualRate: '9.6',
+        paisaRate: '80',
+        monthlyTaken: '60000',
+        cycle: 'anniversary',
+        dayCount: 'actual365',
+        takenMode: 'fixed',
+        transactions: JSON.parse(JSON.stringify(EXAMPLE_TRANSACTIONS)),
+        intTakenEntries: JSON.parse(JSON.stringify(EXAMPLE_INT_TAKEN))
+      });
+      el.targetAmt.value = '20000000';
+      renderToolsTab();
+      if (!silent) vyNotify(currentLang === 'hi' ? 'उदाहरण भर दिया गया।' : 'Example loaded!');
+    }
+    el.btnLoadExample.addEventListener('click', () => loadExampleData(false));
+
+    el.btnCopySummary.addEventListener('click', async () => {
+      if (!lastReport) { vyNotify('Enter details first.', true); return; }
+      const r = lastReport;
+      const text = [
+        `📊 Interest Calculator Pro Summary`,
+        `Period: ${formatDisplayDate(r.startISO)} to ${formatDisplayDate(r.endISO)}`,
+        `Rate: ${r.annualRatePct}% p.a. (${(r.annualRatePct / 0.12).toFixed(1).replace(/\.0$/, '')} paisa/mo)`,
+        `Net Principal: ${formatINR(r.cumulativeNetPrincipal)}`,
+        `Gross Interest: ${formatINR(r.totalGrossInterest)}`,
+        `Interest Taken: ${formatINR(r.totalMonthlyTaken)}`,
+        `Unpaid Compounded Interest: ${formatINR(r.totalBakiInterest)}`,
+        `Final Balance Due: ${formatINR(r.finalTotal)}`
+      ].join('\n');
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        vyNotify(currentLang === 'hi' ? 'सारांश कॉपी हो गया!' : 'Summary copied to clipboard!');
+      } catch (e) { vyNotify('Could not copy to clipboard.', true); }
+    });
+
+    el.saveAccountForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = el.accountName.value.trim();
+      if (!name) return;
+      savedAccounts.unshift({
+        id: 'acc_' + Date.now(),
+        name,
+        savedAt: new Date().toISOString(),
+        state: {
+          initialAmount: el.initialAmount.value,
+          startDate: el.startDate.value,
+          endDate: el.endDate.value,
+          annualRate: el.annualRate.value,
+          paisaRate: el.paisaRate.value,
+          monthlyTaken: el.monthlyTaken.value,
+          cycle: el.cycle.value,
+          dayCount: el.dayCount.value,
+          takenMode,
+          transactions: [...transactions],
+          intTakenEntries: [...intTakenEntries]
+        }
+      });
+      persistSavedAccounts();
+      el.accountName.value = '';
+      renderSavedAccounts();
+      vyNotify(currentLang === 'hi' ? 'खाता सेव हो गया!' : 'Account saved!');
+    });
+
+    el.savedList.addEventListener('click', (e) => {
+      const loadBtn = e.target.closest('[data-load-acc]');
+      if (loadBtn) {
+        const acc = savedAccounts.find(a => a.id === loadBtn.getAttribute('data-load-acc'));
+        if (acc) {
+          applyStateObject(acc.state);
+          vyNotify(`Loaded "${acc.name}"`);
+        }
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-acc]');
+      if (delBtn) {
+        savedAccounts = savedAccounts.filter(a => a.id !== delBtn.getAttribute('data-del-acc'));
+        persistSavedAccounts();
+        renderSavedAccounts();
+      }
+    });
+
+    el.btnExportJson.addEventListener('click', () => {
+      const payload = { version: 1, exportedAt: new Date().toISOString(), savedAccounts };
+      utils.createBlobDownloadLink(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), 'vyaj-accounts-backup.json');
+    });
+
+    el.inputImportJson.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (Array.isArray(parsed.savedAccounts)) {
+            savedAccounts = parsed.savedAccounts;
+            persistSavedAccounts();
+            renderSavedAccounts();
+            vyNotify('Backup restored!');
+          } else { vyNotify('Invalid backup file.', true); }
+        } catch (err) { vyNotify('Could not read JSON file.', true); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    el.btnExportCsv.addEventListener('click', () => {
+      if (!lastReport || lastReport.periodResults.length === 0) { vyNotify('Enter details first before exporting.', true); return; }
+      const rows = [['Period', 'Start Date', 'End Date', 'Opening Balance (INR)', 'Mid-Year Net (INR)', 'Gross Interest (INR)', 'Interest Taken (INR)', 'Unpaid Interest (INR)', 'Closing Total (INR)']];
+      lastReport.periodResults.forEach(p => rows.push([p.asciiLabel, p.startISO, p.endISO, p.openingBalance.toFixed(2), p.midYearNet.toFixed(2), p.periodGrossInterest.toFixed(2), p.periodTaken.toFixed(2), p.periodBakiInterest.toFixed(2), p.closingTotal.toFixed(2)]));
+      const csvContent = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+      utils.createBlobDownloadLink(new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }), `interest-statement-${lastReport.startISO}-to-${lastReport.endISO}.csv`);
+    });
+
+    el.btnPrint.addEventListener('click', () => {
+      if (!lastReport || lastReport.periodResults.length === 0) { vyNotify('Please enter details first.', true); return; }
+      const wrap = buildVyajExportRoot();
+      const w = window.open('', '_blank', 'width=900,height=700');
+      if (!w) { window.print(); return; }
+      w.document.write(`<!DOCTYPE html><html><head><title>Interest Calculator Pro Statement</title></head><body style="margin:0;padding:16px;background:#fff;">${wrap.outerHTML}</body></html>`);
+      w.document.close(); w.focus();
+      setTimeout(() => w.print(), 300);
+    });
+
+    // Multi-page PDF generator matching original crisp 3-page layout
+    el.btnSavePdf.addEventListener('click', async function () {
+      if (!lastReport || lastReport.periodResults.length === 0) { vyNotify(currentLang === 'hi' ? 'कृपया पहले विवरण भरें।' : 'Please calculate interest first.', true); return; }
+      const btn = this;
+      const origText = btn.textContent;
+      btn.disabled = true;
+      let secLeft = 30;
+      let pageProg = '';
+      const updateTimerUI = () => {
+        const tStr = secLeft > 0 ? `${secLeft}s` : (currentLang === 'hi' ? 'लगभग तैयार...' : 'Almost done...');
+        const pPrefix = pageProg ? `${pageProg} • ` : '';
+        btn.textContent = currentLang === 'hi' ? `⏳ PDF (${pPrefix}${tStr})` : `⏳ PDF (${pPrefix}${tStr})`;
+        utils.showLoader(currentLang === 'hi' ? `ब्याज स्टेटमेंट PDF बन रही है... (${pPrefix}${tStr})` : `Generating Interest Statement PDF... (${pPrefix}${tStr})`);
+      };
+      updateTimerUI();
+      const pdfTimerId = setInterval(() => {
+        if (secLeft > 0) secLeft--;
+        updateTimerUI();
+      }, 1000);
+
+      try {
+        if (!window.html2pdf) { vyNotify('PDF library not loaded.', true); return; }
+        const JsPDFCtor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+        if (!JsPDFCtor) { vyNotify('jsPDF library not loaded.', true); return; }
+
+        const fileName = `Vyaj_Statement_${lastReport.startISO}_to_${lastReport.endISO}.pdf`;
+        const wrap = buildVyajExportRoot();
+        const pdfStyle = wrap.querySelector('style');
+
+        const offscreenHost = document.createElement('div');
+        offscreenHost.style.cssText = 'position:fixed; left:-9999px; top:0; width:620px; height:auto; overflow:hidden; background:#ffffff; z-index:-9999; pointer-events:none;';
+        offscreenHost.appendChild(wrap);
+        document.body.appendChild(offscreenHost);
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+        const MAX_PAGE_H = 850;
+        const atomicBlocks = [];
+
+        function splitTableToChunks(tbl, maxRows) {
+          const thead = tbl.querySelector('thead');
+          const theadH = thead ? thead.offsetHeight : 0;
+          const tbody = tbl.querySelector('tbody');
+          const rows = tbody ? Array.from(tbody.querySelectorAll('tr')) : Array.from(tbl.querySelectorAll('tr'));
+          if (rows.length <= maxRows && tbl.offsetHeight <= MAX_PAGE_H - 40) return [{ tbl, h: tbl.offsetHeight + 24 }];
+          const chunks = [];
+          for (let i = 0; i < rows.length; i += maxRows) {
+            const slice = rows.slice(i, i + maxRows);
+            let chunkH = theadH + 28;
+            slice.forEach(r => { chunkH += (r.offsetHeight || 28); });
+            const tClone = document.createElement('table');
+            if (thead) tClone.appendChild(thead.cloneNode(true));
+            const tb = document.createElement('tbody');
+            slice.forEach(r => tb.appendChild(r.cloneNode(true)));
+            tClone.appendChild(tb);
+            chunks.push({ tbl: tClone, h: chunkH });
+          }
+          return chunks;
+        }
+
+        Array.from(wrap.children).forEach(ch => {
+          if (ch.tagName === 'STYLE') return;
+          const h = ch.offsetHeight;
+          if (h === 0) return;
+          if (h <= MAX_PAGE_H) {
+            atomicBlocks.push({ el: ch, h });
+          } else {
+            const tbl = ch.querySelector('table');
+            const hdr = ch.querySelector('h3');
+            if (tbl) {
+              splitTableToChunks(tbl, 14).forEach(({ tbl: tc, h: th }, idx) => {
+                const box = document.createElement('div');
+                box.className = 'vy-card';
+                if (idx === 0 && hdr) { th += hdr.offsetHeight + 8; box.appendChild(hdr.cloneNode(true)); }
+                box.appendChild(tc);
+                atomicBlocks.push({ el: box, h: th });
+              });
+            } else {
+              atomicBlocks.push({ el: ch, h });
+            }
+          }
+        });
+
+        const pages = [];
+        let curPage = document.createElement('div');
+        let curH = 0;
+        atomicBlocks.forEach(blk => {
+          const bh = blk.h + 10;
+          if (curH > 0 && curH + bh > MAX_PAGE_H) {
+            pages.push(curPage);
+            curPage = document.createElement('div');
+            curH = 0;
+          }
+          curPage.appendChild(blk.el);
+          curH += bh;
+        });
+        if (curPage.children.length > 0) pages.push(curPage);
+
+        const pdf = new JsPDFCtor({ unit: 'in', format: 'a4', orientation: 'portrait' });
+        const maxW = 8.27 - 0.70;
+        const maxH = 11.69 - 0.70;
+        let addedPages = 0;
+
+        try {
+          for (let i = 0; i < pages.length; i++) {
+            const p = pages[i];
+            if (!p.textContent.trim() && !p.querySelector('img, canvas')) continue;
+            pageProg = currentLang === 'hi' ? `पेज ${i + 1}/${pages.length}` : `Page ${i + 1}/${pages.length}`;
+            updateTimerUI();
+            await new Promise(r => setTimeout(r, 15));
+
+            const renderRoot = document.createElement('div');
+            renderRoot.id = 'vyajPdfExportRoot';
+            renderRoot.style.cssText = "background:#ffffff; color:#111827; padding:10px 14px; font-family:'Poppins','Noto Sans Devanagari',system-ui,-apple-system,sans-serif; width:620px; max-width:620px; box-sizing:border-box; font-size:15px; line-height:1.52;";
+            if (pdfStyle) renderRoot.appendChild(pdfStyle.cloneNode(true));
+            renderRoot.appendChild(p);
+            offscreenHost.innerHTML = '';
+            offscreenHost.appendChild(renderRoot);
+            await new Promise(r => requestAnimationFrame(r));
+
+            const canvas = await html2pdf().from(renderRoot).set({
+              html2canvas: { scale: 2.0, useCORS: true, backgroundColor: '#ffffff', width: 620, windowWidth: 630, scrollX: 0, scrollY: 0, x: 0, y: 0 }
+            }).toCanvas().get('canvas');
+
+            if (!canvas || canvas.width === 0 || canvas.height === 0) continue;
+            if (addedPages > 0) pdf.addPage();
+            addedPages++;
+
+            let imgW = maxW;
+            let imgH = (canvas.height * maxW) / canvas.width;
+            if (imgH > maxH) { imgH = maxH; imgW = (canvas.width * maxH) / canvas.height; }
+            pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0.35, 0.35, imgW, imgH);
+          }
+        } finally {
+          offscreenHost.remove();
+        }
+
+        utils.createBlobDownloadLink(pdf.output('blob'), fileName);
+        vyNotify(currentLang === 'hi' ? 'PDF डाउनलोड शुरू हो गई!' : 'PDF download started!');
+      } catch (err) {
+        vyNotify('Could not generate PDF. Please try again.', true);
+      } finally {
+        clearInterval(pdfTimerId);
+        utils.hideLoader();
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    });
+
+    loadSavedAccountsFromStorage();
+    loadExampleData(true);
+});
+</script>
+
+<div id="vyIosInstallModal" class="vy-pwa-modal vy-hidden" role="dialog" aria-modal="true" aria-labelledby="vyIosModalTitle">
+    <div class="vy-pwa-modal-card">
+        <div class="vy-pwa-modal-head">
+            <h3 id="vyIosModalTitle">📲 Install Interest Calculator Pro</h3>
+            <button type="button" id="vyCloseIosModal" class="vy-chip" aria-label="Close">✕</button>
+        </div>
+        <p id="vyInstallGuideText" class="vy-pwa-modal-body"></p>
+    </div>
+</div>
+<script>
+// PWA Service Worker + Android/iPhone Install & Shortcut + Deep-Link Tab Support
+(function() {
+  const host = window.location.hostname || '';
+  const ua = navigator.userAgent || '';
+  const isBloggerHost = /blogspot\.|blogger\./i.test(host);
+  const isAndroidApk = /;\s*wv\)/i.test(ua) || (document.referrer || '').startsWith('android-app://');
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const isMobileBrowser = /android|iphone|ipad|ipod/i.test(ua);
+  const isDesktop = !isMobileBrowser;
+
+  if (!isBloggerHost && !isAndroidApk && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  let deferredPrompt = null;
+  const installBtn = document.getElementById('vyPwaInstallBtn');
+  const iosModal = document.getElementById('vyIosInstallModal');
+  const closeIos = document.getElementById('vyCloseIosModal');
+  const guideTxt = document.getElementById('vyInstallGuideText');
+
+  if ((isStandalone || isAndroidApk || isBloggerHost || isDesktop) && installBtn) {
+    installBtn.style.display = 'none';
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (installBtn && !isStandalone && !isAndroidApk && !isBloggerHost && !isDesktop) {
+      installBtn.style.display = 'inline-flex';
+    }
+  });
+
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        return;
+      }
+      const isIos = /iphone|ipad|ipod/i.test(ua);
+      if (guideTxt) {
+        guideTxt.innerHTML = isIos
+          ? '<strong>iPhone / iPad (Safari):</strong><br/>1. Neeche <strong>Share (⬆️)</strong> icon par tap karein.<br/>2. <strong>"Add to Home Screen"</strong> par tap karein.<br/>3. Upar <strong>Add</strong> dabayein — Interest Calculator Pro app icon ready!'
+          : '<strong>Android / Chrome Browser:</strong><br/>1. Browser ke <strong>⋮ (3-dots)</strong> menu par tap karein.<br/>2. <strong>"Install app"</strong> ya <strong>"Add to Home screen"</strong> chunein — home screen par app ban jayega!';
+      }
+      if (iosModal) iosModal.classList.remove('vy-hidden');
+    });
+  }
+
+  if (closeIos && iosModal) {
+    closeIos.addEventListener('click', () => iosModal.classList.add('vy-hidden'));
+    iosModal.addEventListener('click', (e) => {
+      if (e.target === iosModal) iosModal.classList.add('vy-hidden');
+    });
+  }
+
+  const qp = new URLSearchParams(window.location.search).get('tab');
+  if (qp) {
+    const targetBtn = document.querySelector(`.vy-tab-btn[data-tab="${qp}"]`);
+    if (targetBtn) setTimeout(() => targetBtn.click(), 120);
+  }
+})();
+</script>
+</body>
+</html>
