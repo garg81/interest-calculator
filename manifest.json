@@ -1,7 +1,7 @@
 {
   "id": "./interest-calculator-pro-v5",
   "name": "Interest Calculator Pro",
-  "short_name": "Interest Calculator Pro",
+  "short_name": "Interest Calculator",
   "description": "Interest Calculator Pro — Bilingual (EN/Hindi) Compound Interest Calculator with monthly/custom interest taken deductions, mid-year principal changes, What-If comparison, Smart Tools, Saved Accounts & multi-page A4 PDF statement export.",
   "start_url": "./index.html",
   "scope": "./",
