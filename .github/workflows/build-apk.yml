@@ -27,6 +27,8 @@ jobs:
         run: |
           mkdir -p android/app/src/main/java/com/interestcalculator/pro
           mkdir -p android/app/src/main/res/values
+          mkdir -p android/app/src/main/res/values-v31
+          mkdir -p android/app/src/main/res/drawable-nodpi
           mkdir -p android/app/src/main/assets
           mkdir -p android/app/src/main/res/mipmap-xxxhdpi
           mkdir -p android/app/src/main/res/mipmap-xxhdpi
@@ -48,6 +50,31 @@ jobs:
             cp icon-192.png android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
             cp icon-192.png android/app/src/main/res/mipmap-hdpi/ic_launcher.png
             cp icon-192.png android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          fi
+
+          # Generate padded dark splash icon for Android 12+ (prevents circular crop clipping)
+          if [ -f icon-512.png ]; then
+            python3 -c "import PIL" 2>/dev/null || pip install --quiet pillow || true
+            python3 - << 'EOF_SPLASH'
+          import os
+          try:
+              from PIL import Image, ImageDraw
+              src = Image.open("icon-512.png").convert("RGBA")
+              canvas_size = 512
+              icon_size = 300
+              src = src.resize((icon_size, icon_size), Image.LANCZOS)
+              mask = Image.new("L", (icon_size, icon_size), 0)
+              ImageDraw.Draw(mask).rounded_rectangle(
+                  (0, 0, icon_size - 1, icon_size - 1), radius=64, fill=255
+              )
+              canvas = Image.new("RGBA", (canvas_size, canvas_size), (0, 0, 0, 0))
+              offset = (canvas_size - icon_size) // 2
+              canvas.paste(src, (offset, offset), mask)
+              canvas.save("android/app/src/main/res/drawable-nodpi/splash_icon.png")
+          except Exception as e:
+              import shutil
+              shutil.copy("icon-512.png", "android/app/src/main/res/drawable-nodpi/splash_icon.png")
+          EOF_SPLASH
           fi
 
           cat << 'EOF_SETTINGS' > android/settings.gradle
@@ -101,8 +128,8 @@ jobs:
                   applicationId "com.interestcalculator.pro"
                   minSdk 24
                   targetSdk 36
-                  versionCode 2
-                  versionName "1.0.1"
+                  versionCode 3
+                  versionName "1.0.2"
               }
 
               signingConfigs {
@@ -183,9 +210,25 @@ jobs:
                   <item name="android:statusBarColor">#000000</item>
                   <item name="android:navigationBarColor">#000000</item>
                   <item name="android:windowBackground">#000000</item>
+                  <item name="android:windowLightStatusBar">false</item>
               </style>
           </resources>
           EOF_STYLES
+
+          cat << 'EOF_STYLES_V31' > android/app/src/main/res/values-v31/styles.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme" parent="android:Theme.DeviceDefault.NoActionBar">
+                  <item name="android:statusBarColor">#000000</item>
+                  <item name="android:navigationBarColor">#000000</item>
+                  <item name="android:windowBackground">#000000</item>
+                  <item name="android:windowLightStatusBar">false</item>
+                  <item name="android:windowSplashScreenBackground">#000000</item>
+                  <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+                  <item name="android:windowSplashScreenIconBackgroundColor">#000000</item>
+              </style>
+          </resources>
+          EOF_STYLES_V31
 
           cat << 'EOF_JAVA' > android/app/src/main/java/com/interestcalculator/pro/MainActivity.java
           package com.interestcalculator.pro;
