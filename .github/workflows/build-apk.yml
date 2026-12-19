@@ -128,8 +128,8 @@ jobs:
                   applicationId "com.interestcalculator.pro"
                   minSdk 24
                   targetSdk 36
-                  versionCode 3
-                  versionName "1.0.2"
+                  versionCode 4
+                  versionName "1.0.3"
               }
 
               signingConfigs {
@@ -522,11 +522,10 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'interestpro123' }}
         run: gradle assembleRelease bundleRelease --no-daemon
 
-      - name: Upload APK, AAB & Keystore Artifacts
+      - name: Upload APK & AAB Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: Interest-Calculator-Pro-APK-AAB
           path: |
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/bundle/release/app-release.aab
-            android/app/interest-pro-release.jks
